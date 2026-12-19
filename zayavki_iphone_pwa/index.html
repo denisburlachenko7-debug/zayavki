@@ -1,0 +1,1542 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Заявки" />
+  <meta name="theme-color" content="#f4f7fc" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png" />
+  <title>Заявки поставщикам</title>
+  <style>
+    :root {
+      --bg-a: #e8f1ff;
+      --bg-b: #f4f7fc;
+      --bg-c: #eafaf3;
+      --bg-d: #fff4ea;
+      --glass: rgba(255, 255, 255, 0.72);
+      --glass-strong: rgba(255, 255, 255, 0.88);
+      --glass-border: rgba(255, 255, 255, 0.92);
+      --stroke: rgba(15, 23, 42, 0.08);
+      --text: #111827;
+      --muted: #64748b;
+      --primary: #007aff;
+      --primary-soft: rgba(0, 122, 255, 0.12);
+      --success: #16a34a;
+      --success-soft: rgba(22, 163, 74, 0.12);
+      --danger: #dc2626;
+      --shadow: 0 10px 30px rgba(15, 23, 42, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      --shadow-sm: 0 4px 14px rgba(15, 23, 42, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      --radius-lg: 24px;
+      --radius-md: 18px;
+      --radius-sm: 12px;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      width: 100%;
+      overflow-x: hidden;
+      -webkit-text-size-adjust: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(900px 520px at 8% -5%, var(--bg-a), transparent 60%),
+        radial-gradient(760px 520px at 94% 2%, var(--bg-d), transparent 58%),
+        radial-gradient(880px 600px at 50% 105%, var(--bg-c), transparent 62%),
+        var(--bg-b);
+      /* solid smooth background for iOS Safari */
+    }
+
+    .app {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: calc(18px + env(safe-area-inset-top)) 16px calc(118px + env(safe-area-inset-bottom));
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #2b8cff 0%, #0066ff 100%);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 20px rgba(0, 122, 255, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+    }
+
+    .brand-sub {
+      margin-top: 2px;
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--glass-border);
+      background: var(--glass-strong);
+      color: var(--text);
+      font: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      height: 40px;
+      padding: 0 16px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      box-shadow: var(--shadow-sm);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      transition: transform 0.14s ease, background 0.16s ease, box-shadow 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover { background: #fff; }
+    .btn:active { transform: scale(0.97); }
+
+    .btn-primary {
+      background: linear-gradient(180deg, #2b8cff 0%, #007aff 100%);
+      color: #fff;
+      border-color: rgba(255, 255, 255, 0.35);
+      box-shadow: 0 8px 20px rgba(0, 122, 255, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(180deg, #1d82ff 0%, #006be6 100%);
+    }
+
+    .btn-success {
+      background: linear-gradient(180deg, #22c55e 0%, #16a34a 100%);
+      color: #fff;
+      border-color: rgba(255, 255, 255, 0.35);
+      box-shadow: 0 8px 20px rgba(22, 163, 74, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    }
+
+    .btn-danger-ghost {
+      background: rgba(220, 38, 38, 0.08);
+      color: var(--danger);
+      border-color: rgba(220, 38, 38, 0.16);
+      box-shadow: none;
+    }
+
+    .btn-danger-ghost:hover {
+      background: rgba(220, 38, 38, 0.14);
+    }
+
+    /* Tabs */
+    .tabs-shell {
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      border-radius: 999px;
+      padding: 5px;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 5px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      margin-bottom: 14px;
+    }
+
+    .tab-btn {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 10px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.18s ease;
+      min-width: 0;
+    }
+
+    .tab-btn span.tab-label {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .tab-btn:hover { color: var(--text); }
+
+    .tab-btn.active {
+      background: #fff;
+      color: var(--text);
+      border-color: rgba(15, 23, 42, 0.05);
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+    }
+
+    .tab-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 6px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      background: var(--primary);
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .tab-badge.zero {
+      display: none;
+    }
+
+    /* Controls Bar */
+    .toolbar {
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: var(--shadow-sm);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .search-wrap {
+      position: relative;
+      flex: 1 1 200px;
+      min-width: 0;
+    }
+
+    .search-wrap svg {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      height: 38px;
+      border: 1px solid var(--stroke);
+      background: rgba(255, 255, 255, 0.78);
+      border-radius: 999px;
+      padding: 0 14px 0 36px;
+      font: inherit;
+      font-size: 14px;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+    }
+
+    .search-input:focus {
+      background: #fff;
+      border-color: rgba(0, 122, 255, 0.45);
+      box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.14);
+    }
+
+    .pill-toggle {
+      height: 38px;
+      padding: 0 14px;
+      font-size: 13.5px;
+      font-weight: 600;
+      border-radius: 999px;
+      border: 1px solid var(--stroke);
+      background: rgba(255, 255, 255, 0.72);
+      color: var(--muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .pill-toggle.active {
+      background: var(--primary-soft);
+      border-color: rgba(0, 122, 255, 0.35);
+      color: var(--primary);
+    }
+
+    /* Supplier Meta */
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 4px 10px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .section-title {
+      font-size: 15px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .mode-chip {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid var(--stroke);
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    /* List Card */
+    .list-card {
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-lg);
+      padding: 8px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .item-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.62);
+      border: 1px solid rgba(15, 23, 42, 0.04);
+      transition: background 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
+    }
+
+    .item-row:hover {
+      background: rgba(255, 255, 255, 0.88);
+    }
+
+    .item-row.selected {
+      background: linear-gradient(90deg, rgba(232, 244, 255, 0.92), rgba(255, 255, 255, 0.92));
+      border-color: rgba(0, 122, 255, 0.28);
+    }
+
+    .item-row.checked-mode {
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .item-row.checked-mode.selected {
+      background: linear-gradient(90deg, rgba(220, 252, 231, 0.78), rgba(255, 255, 255, 0.92));
+      border-color: rgba(22, 163, 74, 0.30);
+    }
+
+    .item-main {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .check-circle {
+      width: 26px;
+      height: 26px;
+      border-radius: 9px;
+      border: 2px solid #cbd5e1;
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: #fff;
+      transition: all 0.16s ease;
+    }
+
+    .item-row.checked-mode.selected .check-circle {
+      background: var(--success);
+      border-color: var(--success);
+      box-shadow: 0 3px 10px rgba(22, 163, 74, 0.3);
+    }
+
+    .item-name-wrap {
+      min-width: 0;
+      display: flex;
+      align-items: baseline;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .item-name {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1.25;
+    }
+
+    .item-unit {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .item-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .stepper {
+      display: inline-flex;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid var(--stroke);
+      border-radius: 999px;
+      padding: 2px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+
+    .step-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 19px;
+      font-weight: 600;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.12s ease, transform 0.1s ease;
+    }
+
+    .step-btn:hover { background: rgba(15, 23, 42, 0.06); }
+    .step-btn:active { transform: scale(0.92); }
+    .step-btn.plus { color: var(--primary); }
+
+    .qty-input {
+      width: 50px;
+      border: none;
+      background: transparent;
+      text-align: center;
+      font: inherit;
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--text);
+      outline: none;
+      -moz-appearance: textfield;
+    }
+
+    .qty-input::-webkit-outer-spin-button,
+    .qty-input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    .del-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: #94a3b8;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: color 0.14s ease, background 0.14s ease;
+    }
+
+    .del-btn:hover {
+      color: var(--danger);
+      background: rgba(220, 38, 38, 0.09);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 38px 16px;
+      color: var(--muted);
+      font-size: 14.5px;
+      font-weight: 500;
+    }
+
+    /* Sticky Bottom Bar */
+    .bottom-bar-wrap {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+      pointer-events: none;
+      z-index: 40;
+    }
+
+    .bottom-bar {
+      max-width: 948px;
+      margin: 0 auto;
+      background: rgba(255, 255, 255, 0.84);
+      border: 1px solid rgba(255, 255, 255, 0.96);
+      border-radius: 22px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 12px 34px rgba(15, 23, 42, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.98);
+      backdrop-filter: blur(26px);
+      -webkit-backdrop-filter: blur(26px);
+      pointer-events: auto;
+      flex-wrap: wrap;
+    }
+
+    .bottom-stat {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      padding-left: 4px;
+    }
+
+    .bottom-stat span {
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    .bottom-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.28);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 480px;
+      max-height: 86vh;
+      overflow-y: auto;
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid rgba(255, 255, 255, 1);
+      border-radius: 26px;
+      padding: 20px;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.18);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      gap: 10px;
+    }
+
+    .modal-head h2 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .icon-close {
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      border: none;
+      background: rgba(15, 23, 42, 0.06);
+      color: var(--text);
+      font-size: 18px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .field {
+      margin-bottom: 12px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    .field input, .field select, .field textarea {
+      width: 100%;
+      border: 1px solid var(--stroke);
+      background: #fff;
+      border-radius: 14px;
+      padding: 10px 12px;
+      font: inherit;
+      font-size: 14.5px;
+      color: var(--text);
+      outline: none;
+    }
+
+    .field input:focus, .field select:focus, .field textarea:focus {
+      border-color: rgba(0, 122, 255, 0.45);
+      box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.12);
+    }
+
+    .summary-pre {
+      background: #f8fafc;
+      border: 1px solid var(--stroke);
+      border-radius: 16px;
+      padding: 14px;
+      white-space: pre-wrap;
+      font-family: inherit;
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--text);
+      max-height: 46vh;
+      overflow-y: auto;
+      margin: 0 0 14px;
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-18px);
+      background: rgba(17, 24, 39, 0.92);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 200;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.2);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Responsive (iPhone / mobile) */
+    @media (max-width: 680px) {
+      .app {
+        padding: calc(14px + env(safe-area-inset-top)) 12px calc(152px + env(safe-area-inset-bottom));
+      }
+      .header {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+      }
+      .header-actions {
+        width: 100%;
+      }
+      .header-actions .btn {
+        flex: 1;
+        height: 38px;
+        font-size: 13.5px;
+        padding: 0 12px;
+      }
+      .tabs-shell {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        border-radius: 20px;
+        gap: 4px;
+        padding: 4px;
+      }
+      .tab-btn {
+        font-size: 13.5px;
+        padding: 9px 8px;
+      }
+      .toolbar {
+        flex-wrap: nowrap;
+        padding: 8px;
+        gap: 8px;
+      }
+      .search-input {
+        font-size: 16px;
+        height: 38px;
+      }
+      .pill-toggle {
+        font-size: 12.5px;
+        padding: 0 11px;
+        height: 38px;
+      }
+      .item-row {
+        padding: 9px 10px;
+        gap: 8px;
+      }
+      .item-name {
+        font-size: 14px;
+      }
+      .item-unit {
+        font-size: 12px;
+      }
+      .item-right {
+        gap: 4px;
+      }
+      .stepper {
+        padding: 1px;
+      }
+      .step-btn {
+        width: 30px;
+        height: 30px;
+        font-size: 18px;
+      }
+      .qty-input {
+        width: 38px;
+        font-size: 16px;
+      }
+      .del-btn {
+        width: 26px;
+        height: 26px;
+      }
+      .field input, .field select, .field textarea {
+        font-size: 16px;
+      }
+      .brand h1 { font-size: 20px; }
+      .bottom-bar-wrap {
+        padding: 8px 12px calc(10px + env(safe-area-inset-bottom));
+      }
+      .bottom-bar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+        padding: 10px 12px;
+        border-radius: 20px;
+      }
+      .bottom-stat {
+        text-align: center;
+        padding-left: 0;
+        font-size: 13.5px;
+      }
+      .bottom-actions {
+        justify-content: stretch;
+        gap: 8px;
+      }
+      .bottom-actions .btn {
+        flex: 1;
+        height: 40px;
+        font-size: 13.5px;
+        padding: 0 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/>
+            <rect x="9" y="3" width="6" height="4" rx="1"/>
+            <line x1="9" y1="12" x2="15" y2="12"/>
+            <line x1="9" y1="16" x2="13" y2="16"/>
+          </svg>
+        </div>
+        <div>
+          <h1>Заявки поставщикам</h1>
+          <div class="brand-sub" id="todayLabel">Сегодня</div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="btn" id="btnAllSummary">Общая сводка</button>
+        <button type="button" class="btn btn-primary" id="btnAddItem">+ Позиция</button>
+      </div>
+    </header>
+
+    <nav class="tabs-shell" id="tabsBar" role="tablist" aria-label="Поставщики"></nav>
+
+    <section class="toolbar">
+      <div class="search-wrap">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"/>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+        <input type="text" class="search-input" id="searchInput" placeholder="Поиск по товарам..." />
+      </div>
+      <button type="button" class="pill-toggle" id="btnOnlySelected">Только выбранные</button>
+    </section>
+
+    <div class="section-head">
+      <div class="section-title">
+        <span id="activeSupplierName">Метро</span>
+        <span class="mode-chip" id="activeModeChip">Количество</span>
+      </div>
+      <div class="brand-sub" id="activeCountMeta">0 позиций</div>
+    </div>
+
+    <main class="list-card" id="itemsList"></main>
+  </div>
+
+  <div class="bottom-bar-wrap">
+    <div class="bottom-bar">
+      <div class="bottom-stat" id="bottomStat">Выбрано: <span>0</span></div>
+      <div class="bottom-actions">
+        <button type="button" class="btn btn-danger-ghost" id="btnClearTab">Очистить</button>
+        <button type="button" class="btn btn-success" id="btnCopyTab">Скопировать заявку</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Item Modal -->
+  <div class="modal-backdrop" id="modalAdd">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="addTitle">
+      <div class="modal-head">
+        <h2 id="addTitle">Добавить позицию</h2>
+        <button type="button" class="icon-close" data-close="modalAdd" aria-label="Закрыть">&times;</button>
+      </div>
+      <form id="formAddItem">
+        <div class="field">
+          <label for="newItemSupplier">Поставщик</label>
+          <select id="newItemSupplier"></select>
+        </div>
+        <div class="field">
+          <label for="newItemName">Название</label>
+          <input type="text" id="newItemName" placeholder="Например: Сыр моцарелла" required />
+        </div>
+        <div class="field" id="newItemUnitWrap">
+          <label for="newItemUnit">Единица измерения</label>
+          <select id="newItemUnit">
+            <option value="шт">шт</option>
+            <option value="кг">кг</option>
+            <option value="уп">уп</option>
+            <option value="л">л</option>
+            <option value="">без ед. (просто галочка)</option>
+          </select>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn" data-close="modalAdd">Отмена</button>
+          <button type="submit" class="btn btn-primary">Добавить</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Summary Modal -->
+  <div class="modal-backdrop" id="modalSummary">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="summaryTitle">
+      <div class="modal-head">
+        <h2 id="summaryTitle">Общая сводка заявок</h2>
+        <button type="button" class="icon-close" data-close="modalSummary" aria-label="Закрыть">&times;</button>
+      </div>
+      <pre class="summary-pre" id="summaryText"></pre>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-danger-ghost" id="btnClearAllFromSummary">Очистить всё</button>
+        <button type="button" class="btn btn-primary" id="btnCopySummary">Скопировать всё</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirm Clear Modal -->
+  <div class="modal-backdrop" id="modalConfirm">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+      <div class="modal-head">
+        <h2 id="confirmTitle">Очистить?</h2>
+        <button type="button" class="icon-close" data-close="modalConfirm" aria-label="Закрыть">&times;</button>
+      </div>
+      <p id="confirmMessage" style="margin: 0 0 18px; color: var(--muted); font-size: 14.5px; line-height: 1.45;"></p>
+      <div class="modal-footer">
+        <button type="button" class="btn" data-close="modalConfirm">Отмена</button>
+        <button type="button" class="btn btn-danger-ghost" id="btnConfirmOk">Да, очистить</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Скопировано</div>
+
+  <script>
+    const STORAGE_KEY = 'zayavki_offline_v1';
+
+    const DEFAULT_SUPPLIERS = [
+      {
+        id: 'metro',
+        name: 'Метро',
+        mode: 'qty',
+        items: [
+          { id: 'm1', name: 'Лук жаренный', unit: 'шт', qty: 0, checked: false },
+          { id: 'm2', name: 'Фасоль', unit: 'шт', qty: 0, checked: false },
+          { id: 'm3', name: 'Оливки', unit: 'шт', qty: 0, checked: false },
+          { id: 'm4', name: 'Маслины', unit: 'шт', qty: 0, checked: false },
+          { id: 'm5', name: 'Овсянные хлопья', unit: 'шт', qty: 0, checked: false },
+          { id: 'm6', name: 'Мука макфа', unit: 'шт', qty: 0, checked: false },
+          { id: 'm7', name: 'Огурцы маринованые', unit: 'шт', qty: 0, checked: false },
+          { id: 'm8', name: 'Томаты вяленные', unit: 'шт', qty: 0, checked: false },
+          { id: 'm9', name: 'Соус чили', unit: 'шт', qty: 0, checked: false },
+          { id: 'm10', name: 'Сыр чеддер', unit: 'шт', qty: 0, checked: false },
+          { id: 'm11', name: 'Сыр скаморца', unit: 'шт', qty: 0, checked: false },
+          { id: 'm12', name: 'Сыр творожный', unit: 'шт', qty: 0, checked: false },
+          { id: 'm13', name: 'Сыр страчателла', unit: 'шт', qty: 0, checked: false },
+          { id: 'm14', name: 'Тунец СС', unit: 'шт', qty: 0, checked: false },
+          { id: 'm15', name: 'Уксус', unit: 'шт', qty: 0, checked: false },
+          { id: 'm16', name: 'Сметана', unit: 'шт', qty: 0, checked: false },
+          { id: 'm17', name: 'Соус тар-тар', unit: 'шт', qty: 0, checked: false },
+          { id: 'm18', name: 'Кетчуп', unit: 'шт', qty: 0, checked: false },
+          { id: 'm19', name: 'Горчица', unit: 'шт', qty: 0, checked: false },
+          { id: 'm20', name: 'Соль', unit: 'шт', qty: 0, checked: false },
+          { id: 'm21', name: 'Сахар', unit: 'шт', qty: 0, checked: false },
+          { id: 'm22', name: 'Пепперони', unit: 'шт', qty: 0, checked: false },
+          { id: 'm23', name: 'Ветчина из индейки', unit: 'шт', qty: 0, checked: false },
+          { id: 'm24', name: 'Колбаса мортаделла', unit: 'шт', qty: 0, checked: false },
+          { id: 'm25', name: 'Сыр маасдам', unit: 'шт', qty: 0, checked: false },
+          { id: 'm26', name: 'Сырники классические', unit: 'шт', qty: 0, checked: false },
+          { id: 'm27', name: 'Яйцо куриное', unit: 'шт', qty: 0, checked: false }
+        ]
+      },
+      {
+        id: 'ligapak',
+        name: 'Лига-пак',
+        mode: 'check',
+        items: [
+          { id: 'lp1', name: 'Перчатки', unit: '', qty: 0, checked: false },
+          { id: 'lp2', name: 'Мусорные пакеты', unit: '', qty: 0, checked: false },
+          { id: 'lp3', name: 'Контейнер квадратный', unit: '', qty: 0, checked: false },
+          { id: 'lp4', name: 'Крышка квадратная', unit: '', qty: 0, checked: false },
+          { id: 'lp5', name: 'Контейнер сэндвич', unit: '', qty: 0, checked: false },
+          { id: 'lp6', name: 'Крышка сэндвич', unit: '', qty: 0, checked: false },
+          { id: 'lp7', name: 'Коробка для пиццы', unit: '', qty: 0, checked: false },
+          { id: 'lp8', name: 'Шпагат', unit: '', qty: 0, checked: false },
+          { id: 'lp9', name: 'Лоток для хот-дога', unit: '', qty: 0, checked: false }
+        ]
+      },
+      {
+        id: 'south',
+        name: 'Южный регион',
+        mode: 'check',
+        items: [
+          { id: 'sr1', name: 'Руккола', unit: '', qty: 0, checked: false },
+          { id: 'sr2', name: 'Базилик', unit: '', qty: 0, checked: false },
+          { id: 'sr3', name: 'Салат романо', unit: '', qty: 0, checked: false },
+          { id: 'sr4', name: 'Салат айсберг', unit: '', qty: 0, checked: false },
+          { id: 'sr5', name: 'Огурцы свежие', unit: '', qty: 0, checked: false },
+          { id: 'sr6', name: 'Томаты черри', unit: '', qty: 0, checked: false },
+          { id: 'sr7', name: 'Томаты розовые', unit: '', qty: 0, checked: false },
+          { id: 'sr8', name: 'Грибы шампиньоны', unit: '', qty: 0, checked: false },
+          { id: 'sr9', name: 'Баклажан', unit: '', qty: 0, checked: false },
+          { id: 'sr10', name: 'Кабачок', unit: '', qty: 0, checked: false },
+          { id: 'sr11', name: 'Перец болгарский', unit: '', qty: 0, checked: false },
+          { id: 'sr12', name: 'Груша', unit: '', qty: 0, checked: false },
+          { id: 'sr13', name: 'Авокадо', unit: '', qty: 0, checked: false },
+          { id: 'sr14', name: 'Чеснок', unit: '', qty: 0, checked: false },
+          { id: 'sr15', name: 'Лук', unit: '', qty: 0, checked: false },
+          { id: 'sr16', name: 'Орех миндаль', unit: '', qty: 0, checked: false },
+          { id: 'sr17', name: 'Орех кешью', unit: '', qty: 0, checked: false },
+          { id: 'sr18', name: 'Кедровый орех', unit: '', qty: 0, checked: false },
+          { id: 'sr19', name: 'Семена тыквы', unit: '', qty: 0, checked: false },
+          { id: 'sr20', name: 'Шпинат свежий', unit: '', qty: 0, checked: false },
+          { id: 'sr21', name: 'Микрозелень горох', unit: '', qty: 0, checked: false }
+        ]
+      },
+      {
+        id: 'germes',
+        name: 'Гермес',
+        mode: 'qty',
+        items: [
+          { id: 'g1', name: 'Мука', unit: 'шт', qty: 0, checked: false },
+          { id: 'g2', name: 'Сосиски кур', unit: 'шт', qty: 0, checked: false },
+          { id: 'g3', name: 'Сосиски гов', unit: 'шт', qty: 0, checked: false },
+          { id: 'g4', name: 'Горчица', unit: 'шт', qty: 0, checked: false },
+          { id: 'g5', name: 'Булочки для хот-догов', unit: 'шт', qty: 0, checked: false },
+          { id: 'g6', name: 'Креветки', unit: 'шт', qty: 0, checked: false },
+          { id: 'g7', name: 'Пармезан', unit: 'кг', qty: 0, checked: false },
+          { id: 'g8', name: 'Горгондзола', unit: 'кг', qty: 0, checked: false },
+          { id: 'g9', name: 'Томаты СС', unit: 'шт', qty: 0, checked: false },
+          { id: 'g10', name: 'Бекон', unit: 'кг', qty: 0, checked: false },
+          { id: 'g11', name: 'Моцарелла', unit: 'шт', qty: 0, checked: false }
+        ]
+      }
+    ];
+
+    function deepClone(obj) {
+      return JSON.parse(JSON.stringify(obj));
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.suppliers) && parsed.suppliers.length === 4) {
+            parsed.suppliers.forEach(sup => {
+              if (sup.id === 'south' && sup.mode !== 'check') {
+                sup.mode = 'check';
+                if (Array.isArray(sup.items)) {
+                  sup.items.forEach(it => {
+                    if (Number(it.qty) > 0) it.checked = true;
+                    it.qty = 0;
+                    it.unit = '';
+                  });
+                }
+              }
+            });
+            return {
+              activeId: parsed.activeId || 'metro',
+              suppliers: parsed.suppliers
+            };
+          }
+        }
+      } catch (e) {}
+      return {
+        activeId: 'metro',
+        suppliers: deepClone(DEFAULT_SUPPLIERS)
+      };
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    let state = loadState();
+    let searchQuery = '';
+    let onlySelected = false;
+    let confirmAction = null;
+    let toastTimer = null;
+
+    const tabsBar = document.getElementById('tabsBar');
+    const itemsList = document.getElementById('itemsList');
+    const searchInput = document.getElementById('searchInput');
+    const btnOnlySelected = document.getElementById('btnOnlySelected');
+    const activeSupplierName = document.getElementById('activeSupplierName');
+    const activeModeChip = document.getElementById('activeModeChip');
+    const activeCountMeta = document.getElementById('activeCountMeta');
+    const bottomStat = document.getElementById('bottomStat');
+    const todayLabel = document.getElementById('todayLabel');
+    const toastEl = document.getElementById('toast');
+
+    function formatDateRu(d) {
+      try {
+        return d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', weekday: 'short' });
+      } catch (e) {
+        return 'Сегодня';
+      }
+    }
+
+    function shortDateRu(d) {
+      try {
+        return d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' }).replace('.', '');
+      } catch (e) {
+        return '';
+      }
+    }
+
+    todayLabel.textContent = formatDateRu(new Date());
+
+    function getActiveSupplier() {
+      return state.suppliers.find(s => s.id === state.activeId) || state.suppliers[0];
+    }
+
+    function isItemSelected(sup, item) {
+      return sup.mode === 'check' ? Boolean(item.checked) : Number(item.qty) > 0;
+    }
+
+    function countSelected(sup) {
+      return sup.items.filter(it => isItemSelected(sup, it)).length;
+    }
+
+    function formatQty(val) {
+      const n = Number(val);
+      if (!Number.isFinite(n) || n <= 0) return '';
+      return Number.isInteger(n) ? String(n) : String(Math.round(n * 100) / 100);
+    }
+
+    function haptic(pattern = 14) {
+      try {
+        if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+          navigator.vibrate(pattern);
+        }
+      } catch (e) {}
+    }
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add('show');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2100);
+    }
+
+    function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(
+          () => showToast('Заявка скопирована'),
+          () => fallbackCopy(text)
+        );
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Заявка скопирована');
+      } catch (e) {
+        showToast('Не удалось скопировать');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function buildSupplierOrderText(sup) {
+      const selected = sup.items.filter(it => isItemSelected(sup, it));
+      if (!selected.length) return '';
+      const dateStr = shortDateRu(new Date());
+      const lines = [`Заявка ${sup.name}${dateStr ? ' (' + dateStr + ')' : ''}:`];
+      selected.forEach(it => {
+        if (sup.mode === 'check') {
+          lines.push(`- ${it.name}`);
+        } else {
+          const u = it.unit ? ` ${it.unit}` : '';
+          lines.push(`- ${it.name} — ${formatQty(it.qty)}${u}`);
+        }
+      });
+      return lines.join('\n');
+    }
+
+    function buildAllOrdersText() {
+      const blocks = state.suppliers
+        .map(s => buildSupplierOrderText(s))
+        .filter(Boolean);
+      if (!blocks.length) return '';
+      return blocks.join('\n\n');
+    }
+
+    function pluralPositions(n) {
+      const m10 = n % 10;
+      const m100 = n % 100;
+      if (m10 === 1 && m100 !== 11) return `${n} позиция`;
+      if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return `${n} позиции`;
+      return `${n} позиций`;
+    }
+
+    function renderTabs() {
+      tabsBar.innerHTML = '';
+      state.suppliers.forEach(sup => {
+        const cnt = countSelected(sup);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.setAttribute('role', 'tab');
+        btn.className = 'tab-btn' + (sup.id === state.activeId ? ' active' : '');
+        btn.setAttribute('aria-selected', sup.id === state.activeId ? 'true' : 'false');
+
+        const label = document.createElement('span');
+        label.className = 'tab-label';
+        label.textContent = sup.name;
+        btn.appendChild(label);
+
+        const badge = document.createElement('span');
+        badge.className = 'tab-badge' + (cnt === 0 ? ' zero' : '');
+        badge.textContent = String(cnt);
+        btn.appendChild(badge);
+
+        btn.addEventListener('click', () => {
+          state.activeId = sup.id;
+          saveState();
+          render();
+        });
+        tabsBar.appendChild(btn);
+      });
+    }
+
+    function renderList() {
+      const sup = getActiveSupplier();
+      const selCount = countSelected(sup);
+
+      activeSupplierName.textContent = sup.name;
+      activeModeChip.textContent = sup.mode === 'check' ? 'Галочки' : 'Количество';
+      activeCountMeta.textContent = pluralPositions(sup.items.length);
+      bottomStat.innerHTML = `Выбрано в «${escapeHtml(sup.name)}»: <span>${selCount}</span>`;
+
+      const q = searchQuery.trim().toLowerCase();
+      const visible = sup.items.filter(it => {
+        if (onlySelected && !isItemSelected(sup, it)) return false;
+        if (q && !it.name.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      itemsList.innerHTML = '';
+
+      if (!visible.length) {
+        const empty = document.createElement('div');
+        empty.className = 'empty-state';
+        empty.textContent = onlySelected
+          ? 'Пока ничего не выбрано. Отметьте нужные позиции или отключите фильтр.'
+          : (q ? 'Ничего не найдено по запросу.' : 'Список пуст. Нажмите «+ Позиция», чтобы добавить товар.');
+        itemsList.appendChild(empty);
+        return;
+      }
+
+      visible.forEach(item => {
+        const selected = isItemSelected(sup, item);
+        const row = document.createElement('div');
+        row.className = 'item-row'
+          + (sup.mode === 'check' ? ' checked-mode' : '')
+          + (selected ? ' selected' : '');
+
+        const main = document.createElement('div');
+        main.className = 'item-main';
+
+        if (sup.mode === 'check') {
+          const check = document.createElement('div');
+          check.className = 'check-circle';
+          if (selected) {
+            check.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+          }
+          main.appendChild(check);
+        }
+
+        const nameWrap = document.createElement('div');
+        nameWrap.className = 'item-name-wrap';
+
+        const nameEl = document.createElement('span');
+        nameEl.className = 'item-name';
+        nameEl.textContent = item.name;
+        nameWrap.appendChild(nameEl);
+
+        if (item.unit) {
+          const unitEl = document.createElement('span');
+          unitEl.className = 'item-unit';
+          unitEl.textContent = `(${item.unit})`;
+          nameWrap.appendChild(unitEl);
+        }
+
+        main.appendChild(nameWrap);
+        row.appendChild(main);
+
+        const right = document.createElement('div');
+        right.className = 'item-right';
+
+        if (sup.mode === 'qty') {
+          const stepper = document.createElement('div');
+          stepper.className = 'stepper';
+
+          const stepVal = item.unit === 'кг' ? 0.5 : 1;
+
+          const minus = document.createElement('button');
+          minus.type = 'button';
+          minus.className = 'step-btn';
+          minus.textContent = '−';
+          minus.setAttribute('aria-label', 'Уменьшить');
+          minus.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const cur = Number(item.qty) || 0;
+            item.qty = Math.max(0, Math.round((cur - stepVal) * 100) / 100);
+            haptic(10);
+            saveState();
+            render();
+          });
+
+          const input = document.createElement('input');
+          input.type = 'number';
+          input.inputMode = 'decimal';
+          input.step = 'any';
+          input.min = '0';
+          input.className = 'qty-input';
+          input.placeholder = '0';
+          input.value = formatQty(item.qty);
+          input.addEventListener('click', (e) => e.stopPropagation());
+          input.addEventListener('change', () => {
+            const parsed = parseFloat(String(input.value).replace(',', '.'));
+            item.qty = Number.isFinite(parsed) && parsed > 0 ? Math.round(parsed * 100) / 100 : 0;
+            if (item.qty > 0) haptic(14);
+            saveState();
+            render();
+          });
+
+          const plus = document.createElement('button');
+          plus.type = 'button';
+          plus.className = 'step-btn plus';
+          plus.textContent = '+';
+          plus.setAttribute('aria-label', 'Увеличить');
+          plus.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const cur = Number(item.qty) || 0;
+            item.qty = Math.round((cur + stepVal) * 100) / 100;
+            haptic(16);
+            saveState();
+            render();
+          });
+
+          stepper.appendChild(minus);
+          stepper.appendChild(input);
+          stepper.appendChild(plus);
+          right.appendChild(stepper);
+        }
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'del-btn';
+        delBtn.title = 'Удалить позицию';
+        delBtn.setAttribute('aria-label', 'Удалить позицию');
+        delBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>';
+        delBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          sup.items = sup.items.filter(x => x.id !== item.id);
+          saveState();
+          render();
+          showToast('Позиция удалена');
+        });
+        right.appendChild(delBtn);
+
+        row.appendChild(right);
+
+        if (sup.mode === 'check') {
+          row.addEventListener('click', () => {
+            item.checked = !item.checked;
+            haptic(item.checked ? 16 : 10);
+            saveState();
+            render();
+          });
+        }
+
+        itemsList.appendChild(row);
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function render() {
+      renderTabs();
+      renderList();
+      btnOnlySelected.classList.toggle('active', onlySelected);
+    }
+
+    function openModal(id) {
+      document.getElementById(id).classList.add('open');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    document.querySelectorAll('[data-close]').forEach(el => {
+      el.addEventListener('click', () => closeModal(el.getAttribute('data-close')));
+    });
+
+    document.querySelectorAll('.modal-backdrop').forEach(bd => {
+      bd.addEventListener('click', (e) => {
+        if (e.target === bd) bd.classList.remove('open');
+      });
+    });
+
+    searchInput.addEventListener('input', () => {
+      searchQuery = searchInput.value;
+      renderList();
+    });
+
+    btnOnlySelected.addEventListener('click', () => {
+      onlySelected = !onlySelected;
+      render();
+    });
+
+    document.getElementById('btnCopyTab').addEventListener('click', () => {
+      const sup = getActiveSupplier();
+      const text = buildSupplierOrderText(sup);
+      if (!text) {
+        showToast(`В «${sup.name}» ничего не выбрано`);
+        return;
+      }
+      copyText(text);
+    });
+
+    document.getElementById('btnClearTab').addEventListener('click', () => {
+      const sup = getActiveSupplier();
+      if (countSelected(sup) === 0) {
+        showToast('Вкладка уже пуста');
+        return;
+      }
+      document.getElementById('confirmTitle').textContent = `Очистить «${sup.name}»?`;
+      document.getElementById('confirmMessage').textContent = 'Все выбранные количества и галочки на этой вкладке будут сброшены. Сами товары останутся.';
+      confirmAction = () => {
+        sup.items.forEach(it => { it.qty = 0; it.checked = false; });
+        saveState();
+        render();
+        showToast(`«${sup.name}» очищено`);
+      };
+      openModal('modalConfirm');
+    });
+
+    document.getElementById('btnConfirmOk').addEventListener('click', () => {
+      if (typeof confirmAction === 'function') confirmAction();
+      confirmAction = null;
+      closeModal('modalConfirm');
+    });
+
+    // Add item modal
+    const newItemSupplier = document.getElementById('newItemSupplier');
+    const newItemUnitWrap = document.getElementById('newItemUnitWrap');
+
+    function syncAddUnitVisibility() {
+      const sup = state.suppliers.find(s => s.id === newItemSupplier.value);
+      newItemUnitWrap.style.display = sup && sup.mode === 'check' ? 'none' : 'block';
+    }
+
+    newItemSupplier.addEventListener('change', syncAddUnitVisibility);
+
+    document.getElementById('btnAddItem').addEventListener('click', () => {
+      newItemSupplier.innerHTML = '';
+      state.suppliers.forEach(s => {
+        const opt = document.createElement('option');
+        opt.value = s.id;
+        opt.textContent = s.name;
+        newItemSupplier.appendChild(opt);
+      });
+      newItemSupplier.value = state.activeId;
+      document.getElementById('newItemName').value = '';
+      document.getElementById('newItemUnit').value = state.activeId === 'south' ? '' : 'шт';
+      syncAddUnitVisibility();
+      openModal('modalAdd');
+      setTimeout(() => document.getElementById('newItemName').focus(), 40);
+    });
+
+    document.getElementById('formAddItem').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const supId = newItemSupplier.value;
+      const name = document.getElementById('newItemName').value.trim();
+      if (!name) return;
+      const sup = state.suppliers.find(s => s.id === supId);
+      if (!sup) return;
+      const unit = sup.mode === 'check' ? '' : document.getElementById('newItemUnit').value;
+      sup.items.push({
+        id: 'u_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        name,
+        unit,
+        qty: 0,
+        checked: false
+      });
+      state.activeId = sup.id;
+      saveState();
+      closeModal('modalAdd');
+      render();
+      showToast(`Добавлено в «${sup.name}»`);
+    });
+
+    // Summary modal
+    document.getElementById('btnAllSummary').addEventListener('click', () => {
+      const text = buildAllOrdersText();
+      document.getElementById('summaryText').textContent = text || 'Пока нет выбранных позиций ни у одного поставщика.';
+      openModal('modalSummary');
+    });
+
+    document.getElementById('btnCopySummary').addEventListener('click', () => {
+      const text = buildAllOrdersText();
+      if (!text) {
+        showToast('Сводка пуста');
+        return;
+      }
+      copyText(text);
+    });
+
+    document.getElementById('btnClearAllFromSummary').addEventListener('click', () => {
+      const totalSel = state.suppliers.reduce((sum, s) => sum + countSelected(s), 0);
+      if (!totalSel) {
+        showToast('Всё уже очищено');
+        return;
+      }
+      closeModal('modalSummary');
+      document.getElementById('confirmTitle').textContent = 'Очистить все 4 вкладки?';
+      document.getElementById('confirmMessage').textContent = 'Все выбранные количества и галочки у всех поставщиков будут сброшены. Сами списки товаров останутся.';
+      confirmAction = () => {
+        state.suppliers.forEach(s => s.items.forEach(it => { it.qty = 0; it.checked = false; }));
+        saveState();
+        render();
+        showToast('Все заявки очищены');
+      };
+      openModal('modalConfirm');
+    });
+
+    render();
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./service-worker.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>

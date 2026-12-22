@@ -1,0 +1,3517 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Витрина">
+<meta name="theme-color" content="#f5f2fc">
+<title>Витрина десертов</title>
+<style>
+  :root {
+    --bg: #f5f2fc;
+    --surface: #ffffff;
+    --glass: rgba(255, 255, 255, 0.78);
+    --glass-strong: rgba(255, 255, 255, 0.92);
+    --border: rgba(28, 25, 23, 0.08);
+    --border-strong: rgba(28, 25, 23, 0.14);
+    --text: #1c1917;
+    --text-2: #57534e;
+    --text-3: #8a837b;
+    --accent: #7c3aed;
+    --accent-soft: #f1ebfe;
+    --accent-press: #6d28d9;
+    --red: #dc2626;
+    --red-soft: #fef2f2;
+    --red-border: rgba(220, 38, 38, 0.26);
+    --pale-red: #b96060;
+    --pale-red-bg: #fff6f6;
+    --pale-red-soft: #fdeeee;
+    --pale-red-border: rgba(214, 118, 118, 0.30);
+    --pale-red-dot: #e08282;
+    --amber: #d97706;
+    --amber-soft: #fffbeb;
+    --amber-border: rgba(217, 119, 6, 0.24);
+    --green: #059669;
+    --green-soft: #ecfdf5;
+    --green-border: rgba(5, 150, 105, 0.22);
+    --slate: #475569;
+    --slate-soft: #f1f5f9;
+    --slate-border: rgba(71, 85, 105, 0.24);
+    --shadow-sm: 0 2px 8px rgba(28, 25, 23, 0.05);
+    --radius-md: 16px;
+    --radius-pill: 999px;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+    color: var(--text);
+    background-color: #f4f1fa;
+    -webkit-font-smoothing: antialiased;
+    overscroll-behavior-y: none;
+  }
+
+  /* Fixed viewport background so filtering shorter lists never shifts gradient colors (iOS Safari safe) */
+  .bg-fixed {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(90% 44% at 8% -4%, #e9ddff 0%, rgba(233, 221, 255, 0) 62%),
+      radial-gradient(85% 40% at 94% 0%, #efe6ff 0%, rgba(239, 230, 255, 0) 60%),
+      linear-gradient(180deg, #faf8fe 0%, #f2eef9 100%);
+  }
+
+  .app {
+    position: relative;
+    z-index: 1;
+    max-width: 600px;
+    margin: 0 auto;
+    padding: calc(var(--safe-top) + 12px) 16px calc(var(--safe-bottom) + 96px);
+  }
+
+  .app.no-bottom-bar {
+    padding-bottom: calc(var(--safe-bottom) + 32px);
+  }
+
+  /* Header */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-width: 0;
+  }
+
+  .brand-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 13px;
+    background: linear-gradient(145deg, #b794f4 0%, #8b5cf6 100%);
+    box-shadow: 0 6px 16px rgba(124, 58, 237, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    color: #ffffff;
+  }
+
+  .brand-title {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+
+  .btn-pill {
+    border: 1px solid var(--border);
+    background: var(--glass-strong);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 600;
+    padding: 9px 14px;
+    border-radius: var(--radius-pill);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    box-shadow: var(--shadow-sm);
+    white-space: nowrap;
+    transition: transform 0.12s ease;
+  }
+
+  .btn-pill:active { transform: scale(0.96); }
+
+  /* Three-Screen Segmented Control */
+  .tabs {
+    position: sticky;
+    top: calc(var(--safe-top) + 6px);
+    z-index: 30;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 4px;
+    padding: 4px;
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.78);
+    backdrop-filter: blur(26px) saturate(160%);
+    -webkit-backdrop-filter: blur(26px) saturate(160%);
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    box-shadow: 0 8px 24px rgba(28, 25, 23, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    margin-bottom: 16px;
+  }
+
+  .tab-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-2);
+    font-size: 13.5px;
+    font-weight: 600;
+    padding: 10px 6px;
+    border-radius: 14px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    white-space: nowrap;
+    transition: all 0.18s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .tab-btn.active {
+    background: #ffffff;
+    color: var(--text);
+    box-shadow: 0 3px 10px rgba(28, 25, 23, 0.09);
+  }
+
+  .tab-badge {
+    min-width: 19px;
+    height: 19px;
+    padding: 0 5px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(28, 25, 23, 0.08);
+    color: var(--text-2);
+  }
+
+  .tab-btn.active .tab-badge {
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  .tab-badge.urgent {
+    background: var(--red);
+    color: #ffffff;
+  }
+  .tab-badge.pale-urgent {
+    background: var(--pale-red-soft);
+    color: var(--pale-red);
+  }
+
+  /* Date / Month bar */
+  .date-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--glass-strong);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 8px 10px;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .date-nav-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: #ffffff;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .date-nav-btn:active { transform: scale(0.94); }
+
+  .date-center {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1px;
+    cursor: pointer;
+    position: relative;
+  }
+
+  .date-label {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+    text-transform: capitalize;
+  }
+
+  .date-sub {
+    font-size: 12px;
+    color: var(--text-3);
+    font-weight: 500;
+  }
+
+  .date-native {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+    width: 100%;
+    height: 100%;
+    font-size: 16px;
+  }
+
+  /* Section headers */
+  .sec-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 18px 2px 10px;
+  }
+
+  .sec-head:first-child { margin-top: 2px; }
+
+  .sec-title {
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-2);
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    display: inline-block;
+  }
+  .dot-red { background: var(--red); }
+  .dot-pale-red { background: var(--pale-red-dot); }
+  .dot-amber { background: var(--amber); }
+  .dot-green { background: var(--green); }
+  .dot-slate { background: var(--slate); }
+  .dot-orange { background: var(--accent); }
+
+  .sec-count {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-3);
+  }
+
+  /* Cards & Swipe rows */
+  .card-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .swipe-wrap {
+    position: relative;
+    border-radius: var(--radius-md);
+    overflow: hidden;
+  }
+
+  .swipe-delete-bg {
+    position: absolute;
+    inset: 0;
+    background: var(--red);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding-right: 18px;
+    font-size: 14px;
+    font-weight: 700;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.14s ease;
+    cursor: pointer;
+    border-radius: var(--radius-md);
+  }
+
+  .swipe-wrap.reveal .swipe-delete-bg {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .row-card {
+    position: relative;
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 12px 13px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    box-shadow: var(--shadow-sm);
+    transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.15s ease;
+    z-index: 2;
+  }
+
+  .row-card.urgent-red {
+    border-color: var(--red-border);
+    background: #fffafa;
+    box-shadow: 0 3px 12px rgba(220, 38, 38, 0.09);
+  }
+  .row-card.urgent-pale-red {
+    border-color: var(--pale-red-border);
+    background: var(--pale-red-bg);
+  }
+  .row-card.urgent-amber { border-color: var(--amber-border); }
+  .row-card.urgent-slate { border-color: var(--slate-border); background: #fcfcfd; }
+  .row-card.urgent-green { border-color: var(--green-border); }
+
+  .row-info {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .row-name {
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.28;
+    color: var(--text);
+    word-break: break-word;
+  }
+
+  .row-meta {
+    margin-top: 4px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    font-size: 12.5px;
+    color: var(--text-2);
+  }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .pill-orange { background: var(--accent-soft); color: var(--accent); }
+  .pill-red { background: var(--red-soft); color: var(--red); }
+  .pill-pale-red { background: var(--pale-red-soft); color: var(--pale-red); }
+  .pill-amber { background: var(--amber-soft); color: var(--amber); }
+  .pill-green { background: var(--green-soft); color: var(--green); }
+  .pill-slate { background: var(--slate-soft); color: var(--slate); }
+
+  /* Auto-expanding Stepper */
+  .stepper {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    background: #f1edf8;
+    border: 1px solid rgba(28, 25, 23, 0.07);
+    border-radius: 999px;
+    padding: 2px;
+    flex-shrink: 0;
+  }
+
+  .step-btn {
+    width: 26px;
+    height: 26px;
+    border-radius: 999px;
+    border: none;
+    background: #ffffff;
+    color: var(--text);
+    font-size: 16px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 1px 3px rgba(28, 25, 23, 0.09);
+    line-height: 1;
+    padding: 0;
+    flex-shrink: 0;
+  }
+  .step-btn.plus { background: var(--accent); color: #ffffff; }
+  .step-btn:active { transform: scale(0.9); }
+
+  .qty-wrap {
+    position: relative;
+    display: inline-grid;
+    align-items: center;
+    justify-items: center;
+    min-width: 22px;
+  }
+  .qty-wrap::after {
+    content: attr(data-value);
+    grid-area: 1 / 1;
+    visibility: hidden;
+    font-size: 14px;
+    font-weight: 700;
+    padding: 0 4px;
+    white-space: pre;
+    font-variant-numeric: tabular-nums;
+  }
+  .qty-input {
+    grid-area: 1 / 1;
+    width: 26px;
+    min-width: 0;
+    max-width: 48px;
+    border: none;
+    background: transparent;
+    text-align: center;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+    padding: 0;
+    outline: none;
+    font-variant-numeric: tabular-nums;
+    -moz-appearance: textfield;
+  }
+  .qty-input::-webkit-outer-spin-button,
+  .qty-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+
+  /* Search & Category Chips */
+  .search-box { position: relative; margin-bottom: 10px; }
+  .search-icon {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-3);
+    pointer-events: none;
+  }
+  .search-input {
+    width: 100%;
+    border: 1px solid var(--border);
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 11px 38px 11px 40px;
+    font-size: 16px;
+    color: var(--text);
+    outline: none;
+    box-shadow: var(--shadow-sm);
+  }
+  .search-input:focus {
+    border-color: rgba(124, 58, 237, 0.42);
+    box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.12);
+  }
+  .search-clear {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    border: none;
+    background: rgba(28, 25, 23, 0.08);
+    color: var(--text-2);
+    width: 26px;
+    height: 26px;
+    border-radius: 999px;
+    cursor: pointer;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+  }
+  .search-clear.show { display: flex; }
+
+  .chips {
+    display: flex;
+    gap: 7px;
+    overflow-x: auto;
+    padding: 2px 1px 10px;
+    margin-bottom: 4px;
+    scrollbar-width: none;
+  }
+  .chips::-webkit-scrollbar { display: none; }
+
+  .chip {
+    border: 1px solid var(--border);
+    background: var(--glass-strong);
+    color: var(--text-2);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 7px 13px;
+    border-radius: 999px;
+    white-space: nowrap;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .chip.active {
+    background: var(--text);
+    color: #ffffff;
+    border-color: var(--text);
+  }
+
+  /* Add Button */
+  .add-btn {
+    border: none;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 13.5px;
+    font-weight: 700;
+    padding: 8px 13px;
+    border-radius: 999px;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: transform 0.12s ease, background 0.12s ease;
+  }
+  .add-btn.added { background: var(--accent); color: #ffffff; min-width: 36px; text-align: center; justify-content: center; font-variant-numeric: tabular-nums; }
+  .add-btn:active { transform: scale(0.94); }
+
+  /* Write-off button */
+  .writeoff-btn {
+    border: 1px solid var(--border);
+    background: #f1edf8;
+    color: var(--text);
+    font-size: 13.5px;
+    font-weight: 700;
+    padding: 9px 13px;
+    border-radius: 12px;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: transform 0.12s ease;
+  }
+  .writeoff-btn.pale-urgent {
+    background: var(--pale-red-soft);
+    color: var(--pale-red);
+    border-color: var(--pale-red-border);
+  }
+  .writeoff-btn.urgent {
+    background: var(--red);
+    color: #ffffff;
+    border-color: var(--red);
+    box-shadow: 0 4px 12px rgba(220, 38, 38, 0.22);
+  }
+  .writeoff-btn.warn {
+    background: var(--amber-soft);
+    color: var(--amber);
+    border-color: var(--amber-border);
+  }
+  .writeoff-btn:active { transform: scale(0.94); }
+
+  /* Summary KPI strip */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .kpi-grid.cols-3 {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .kpi {
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 10px 6px;
+    text-align: center;
+    box-shadow: var(--shadow-sm);
+    cursor: pointer;
+    transition: transform 0.12s ease;
+  }
+  .kpi.static { cursor: default; }
+  .kpi:active { transform: scale(0.96); }
+  .kpi.static:active { transform: none; }
+  .kpi.active { border-color: var(--text); box-shadow: 0 4px 12px rgba(28, 25, 23, 0.1); }
+  .kpi-num {
+    font-size: 20px;
+    font-weight: 800;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+  }
+  .kpi-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-2);
+    margin-top: 3px;
+  }
+  .kpi.slate .kpi-num { color: var(--slate); }
+  .kpi.red .kpi-num { color: var(--red); }
+  .kpi.pale-red .kpi-num { color: var(--pale-red); }
+  .kpi.amber .kpi-num { color: var(--amber); }
+  .kpi.green .kpi-num { color: var(--green); }
+  .kpi.orange .kpi-num { color: var(--accent); }
+
+  /* History bar item */
+  .stat-card {
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 11px 13px;
+    box-shadow: var(--shadow-sm);
+  }
+  .stat-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 14.5px;
+    font-weight: 600;
+  }
+  .stat-val {
+    color: var(--red);
+    font-weight: 700;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .stat-bar-bg {
+    margin-top: 7px;
+    height: 6px;
+    border-radius: 999px;
+    background: #ece7f5;
+    overflow: hidden;
+  }
+  .stat-bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #a78bfa 0%, #7c3aed 100%);
+  }
+
+  /* Empty state */
+  .empty {
+    background: rgba(255, 255, 255, 0.72);
+    border: 1px dashed var(--border-strong);
+    border-radius: var(--radius-md);
+    padding: 20px 16px;
+    text-align: center;
+    color: var(--text-2);
+    font-size: 14px;
+    line-height: 1.45;
+  }
+
+  /* Collapsible */
+  .collapse-toggle {
+    width: 100%;
+    border: none;
+    background: transparent;
+    padding: 16px 2px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    color: var(--text-2);
+  }
+  .collapse-arrow { transition: transform 0.2s ease; display: inline-flex; }
+  .collapse-toggle.open .collapse-arrow { transform: rotate(180deg); }
+
+  /* Bottom bar (only shown on К списанию for Списать срочное) */
+  .bottom-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 40;
+    padding: 10px 16px calc(var(--safe-bottom) + 12px);
+    background: rgba(246, 243, 252, 0.88);
+    backdrop-filter: blur(26px) saturate(160%);
+    -webkit-backdrop-filter: blur(26px) saturate(160%);
+    border-top: 1px solid rgba(28, 25, 23, 0.08);
+  }
+  .bottom-inner {
+    max-width: 600px;
+    margin: 0 auto;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+  .btn-main {
+    flex: 1;
+    border: none;
+    background: var(--accent);
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 700;
+    padding: 14px 16px;
+    border-radius: 16px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    box-shadow: 0 8px 20px rgba(124, 58, 237, 0.24);
+  }
+  .btn-main.danger {
+    background: var(--red);
+    box-shadow: 0 8px 20px rgba(220, 38, 38, 0.24);
+  }
+  .btn-main:active { transform: scale(0.98); }
+  .btn-main:disabled { opacity: 0.45; box-shadow: none; cursor: default; }
+
+  .btn-secondary {
+    border: 1px solid var(--border);
+    background: #ffffff;
+    color: var(--text);
+    font-size: 15px;
+    font-weight: 700;
+    padding: 14px 16px;
+    border-radius: 16px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    box-shadow: var(--shadow-sm);
+    white-space: nowrap;
+  }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    background: rgba(28, 25, 23, 0.36);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 16px;
+    padding-bottom: calc(var(--safe-bottom) + 16px);
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    width: 100%;
+    max-width: 480px;
+    background: #ffffff;
+    border-radius: 24px;
+    padding: 20px;
+    box-shadow: 0 24px 60px rgba(28, 25, 23, 0.22);
+    animation: popUp 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  @keyframes popUp {
+    from { transform: translateY(18px) scale(0.98); opacity: 0; }
+    to { transform: translateY(0) scale(1); opacity: 1; }
+  }
+  .modal-title { font-size: 18px; font-weight: 700; margin: 0 0 14px; }
+  .field { margin-bottom: 12px; }
+  .field label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-2);
+    margin-bottom: 5px;
+  }
+  .field input, .field select {
+    width: 100%;
+    border: 1px solid var(--border-strong);
+    border-radius: 13px;
+    padding: 12px 13px;
+    font-size: 16px;
+    color: var(--text);
+    background: #f7f5fc;
+    outline: none;
+  }
+  .field input:focus, .field select:focus { border-color: var(--accent); background: #ffffff; }
+  .modal-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 16px;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(var(--safe-bottom) + 84px);
+    transform: translate(-50%, 16px);
+    z-index: 70;
+    background: #1c1917;
+    color: #ffffff;
+    padding: 11px 16px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.24);
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+    max-width: calc(100vw - 32px);
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+  .toast-undo {
+    border: none;
+    background: rgba(167, 139, 250, 0.24);
+    color: #ddd6fe;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .hidden { display: none !important; }
+
+  .sync-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin: -4px 0 12px;
+    padding: 0 2px;
+  }
+  .sync-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--shadow-sm);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    transition: transform .12s ease, opacity .15s ease;
+  }
+  .sync-pill:active { transform: scale(0.96); }
+  .sync-pill.muted { color: var(--muted); }
+  .sync-dot-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    margin-left: 2px;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    flex-shrink: 0;
+  }
+  .sync-dot-btn:active { transform: scale(0.88); }
+  .sync-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #eab308;
+    flex-shrink: 0;
+    transition: background-color .2s ease, box-shadow .2s ease;
+  }
+  .sync-dot.online { background: #16a34a; box-shadow: 0 0 0 3px rgba(22,163,74,0.18); }
+  .sync-dot.syncing { background: #eab308; box-shadow: 0 0 0 3px rgba(234,179,8,0.18); animation: vitPulse 1s infinite; }
+  .sync-dot.offline { background: #eab308; box-shadow: 0 0 0 3px rgba(234,179,8,0.22); }
+  @keyframes vitPulse { 0%,100% { opacity: 1; } 50% { opacity: 0.35; } }
+  .author-tag {
+    color: var(--accent, #7c3aed);
+    font-weight: 600;
+  }
+
+
+  .chips-sup {
+    margin-top: -4px;
+    margin-bottom: 12px;
+  }
+  .chip.sup-chip {
+    background: rgba(255, 255, 255, 0.72);
+    border-color: rgba(124, 58, 237, 0.16);
+    color: var(--text-2);
+    font-size: 12px;
+    padding: 5px 11px;
+  }
+  .chip.sup-chip.active {
+    background: var(--accent-soft, rgba(124, 58, 237, 0.14));
+    border-color: rgba(124, 58, 237, 0.35);
+    color: var(--accent, #7c3aed);
+  }
+  .wo-qty-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 14px 0 8px;
+  }
+  .wo-qty-row .stepper {
+    padding: 4px;
+    gap: 6px;
+  }
+  .wo-qty-row .step-btn {
+    width: 34px;
+    height: 34px;
+    font-size: 18px;
+  }
+  .wo-qty-row .qty-input {
+    width: 38px;
+    font-size: 18px;
+  }
+  .wo-quick-all {
+    width: 100%;
+    margin: 6px 0 4px;
+    padding: 9px 12px;
+    border-radius: 12px;
+    border: 1px solid rgba(124, 58, 237, 0.22);
+    background: rgba(124, 58, 237, 0.08);
+    color: var(--accent, #7c3aed);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .wo-quick-all:active { transform: scale(0.98); }
+
+</style>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+</head>
+<body>
+<div class="bg-fixed" aria-hidden="true"></div>
+
+<div class="app no-bottom-bar" id="appRoot">
+  <!-- Header -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 11a8 8 0 0 1 16 0"/>
+          <path d="M3 11h18"/>
+          <path d="M12 3v2"/>
+          <path d="M5 15h14"/>
+          <path d="M7 19h10"/>
+        </svg>
+      </div>
+      <div class="brand-title">Витрина</div>
+      <button class="sync-dot-btn" id="btnSyncNow" type="button" title="Статус общей витрины" aria-label="Статус общей витрины">
+        <span class="sync-dot syncing" id="syncDot"></span>
+      </button>
+    </div>
+    <button class="btn-pill" id="btnAddCustom" type="button">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      Позиция
+    </button>
+  </header>
+
+  <!-- Two-Screen Switcher -->
+  <nav class="tabs" role="tablist">
+    <button class="tab-btn active" id="tabPlaced" type="button" role="tab" aria-selected="true">
+      Выставили
+      <span class="tab-badge" id="badgePlaced">0</span>
+    </button>
+    <button class="tab-btn" id="tabWriteoff" type="button" role="tab" aria-selected="false">
+      К списанию
+      <span class="tab-badge" id="badgeWriteoff">0</span>
+    </button>
+  </nav>
+
+  <!-- SCREEN 1: ВЫСТАВИЛИ -->
+  <main id="screenPlaced">
+    <div class="date-bar">
+      <button class="date-nav-btn" id="btnPrevDate" type="button" aria-label="Предыдущий день">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+      <div class="date-center">
+        <span class="date-label" id="selectedDateLabel">Сегодня</span>
+        <span class="date-sub" id="selectedDateSub">Нажмите, чтобы выбрать дату</span>
+        <input type="date" id="datePicker" class="date-native" aria-label="Дата выкладки">
+      </div>
+      <button class="date-nav-btn" id="btnNextDate" type="button" aria-label="Следующий день">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+      </button>
+    </div>
+
+    <div class="sec-head">
+      <span class="sec-title"><span class="dot dot-orange"></span><span id="placedListTitle">Выставлено сегодня</span></span>
+      <span class="sec-count" id="placedListCount">0 шт</span>
+    </div>
+    <div id="placedList" class="card-list"></div>
+
+    <div class="sec-head" style="margin-top:20px; justify-content:flex-end;">
+      <span class="sec-count" id="catalogCount"></span>
+    </div>
+    <div class="search-box">
+      <svg class="search-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input type="search" id="searchInput" class="search-input" placeholder="Поиск десерта…" autocomplete="off">
+      <button type="button" id="searchClear" class="search-clear" aria-label="Очистить поиск">&times;</button>
+    </div>
+    <div class="chips" id="catChips"></div>
+    <div class="chips chips-sup" id="supChips"></div>
+    <div id="catalogList" class="card-list"></div>
+  </main>
+
+  <!-- SCREEN 2: К СПИСАНИЮ -->
+  <main id="screenWriteoff" class="hidden">
+    <div class="kpi-grid">
+      <div class="kpi red" data-filter="overdue" id="kpiOverdue">
+        <div class="kpi-num" id="numOverdue">0</div>
+        <div class="kpi-label">Просрочено</div>
+      </div>
+      <div class="kpi pale-red" data-filter="today" id="kpiToday">
+        <div class="kpi-num" id="numToday">0</div>
+        <div class="kpi-label">Сегодня</div>
+      </div>
+      <div class="kpi amber" data-filter="tomorrow" id="kpiTomorrow">
+        <div class="kpi-num" id="numTomorrow">0</div>
+        <div class="kpi-label">Завтра</div>
+      </div>
+      <div class="kpi green" data-filter="ok" id="kpiOk">
+        <div class="kpi-num" id="numOk">0</div>
+        <div class="kpi-label">В норме</div>
+      </div>
+    </div>
+
+    <div id="writeoffSections"></div>
+
+  </main>
+
+</div>
+
+<!-- Fixed Bottom Bar (only on К списанию) -->
+<div class="bottom-bar hidden" id="bottomBar">
+  <div class="bottom-inner">
+    <button type="button" class="btn-main danger" id="btnWriteoffAllToday">
+      Удалить срочное
+    </button>
+  </div>
+</div>
+
+<!-- Add Custom Position Modal -->
+<div class="modal-backdrop" id="modalCustom">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalCustomTitle">
+    <h2 class="modal-title" id="modalCustomTitle">Новая позиция</h2>
+    <div class="field">
+      <label for="customName">Название десерта</label>
+      <input type="text" id="customName" placeholder="Например: Чизкейк матча" autocomplete="off">
+    </div>
+    <div class="field">
+      <label for="customDays">Срок годности (дней)</label>
+      <input type="number" id="customDays" min="1" max="365" value="3" inputmode="numeric">
+    </div>
+    <div class="field">
+      <label for="customCat">Категория</label>
+      <select id="customCat">
+        <option value="Прочее">Прочее</option>
+        <option value="Донаты">Донаты</option>
+        <option value="Эскимо">Эскимо</option>
+        <option value="Вупи-пай">Вупи-пай</option>
+        <option value="Печенье">Печенье</option>
+        <option value="Торты и кексы">Торты и кексы</option>
+        <option value="Пирожные">Пирожные</option>
+        <option value="Моти">Моти</option>
+        <option value="Макароны">Макароны</option>
+        <option value="Чизкейки">Чизкейки</option>
+        <option value="Конфеты и трюфели">Конфеты и трюфели</option>
+        <option value="Финики">Финики</option>
+        <option value="Трайфлы">Трайфлы</option>
+      </select>
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="btn-secondary" id="btnCancelCustom">Отмена</button>
+      <button type="button" class="btn-main" id="btnSaveCustom">Добавить</button>
+    </div>
+  </div>
+</div>
+
+<!-- Confirm Modal -->
+<div class="modal-backdrop" id="modalConfirm">
+  <div class="modal" role="dialog" aria-modal="true">
+    <h2 class="modal-title" id="confirmTitle">Подтвердите действие</h2>
+    <p id="confirmText" style="margin:0; font-size:14.5px; color:var(--text-2); line-height:1.45;"></p>
+    <div class="modal-actions">
+      <button type="button" class="btn-secondary" id="btnConfirmCancel">Отмена</button>
+      <button type="button" class="btn-main danger" id="btnConfirmOk">Удалить</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast" role="status" aria-live="polite">
+  <span id="toastText"></span>
+  <button type="button" class="toast-undo hidden" id="toastUndo">Вернуть</button>
+</div>
+
+<!-- Partial Delete Modal -->
+<div class="modal-backdrop" id="modalPartialWo">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalPartialWoTitle">
+    <h2 class="modal-title" id="modalPartialWoTitle">Сколько удалить?</h2>
+    <div id="partialWoName" style="text-align:center;font-size:14px;color:var(--text-2);margin-top:-4px;"></div>
+    <div class="wo-qty-row">
+      <div class="stepper">
+        <button class="step-btn" id="woMinus" type="button">−</button>
+        <input class="qty-input" id="woQtyInput" type="number" inputmode="numeric" min="1" value="1">
+        <button class="step-btn plus" id="woPlus" type="button">+</button>
+      </div>
+    </div>
+    <button class="wo-quick-all" id="woAllBtn" type="button">Удалить все</button>
+    <div class="modal-actions">
+      <button class="btn-secondary" id="btnCancelPartialWo" type="button">Отмена</button>
+      <button class="btn-main danger" id="btnOkPartialWo" type="button">Удалить</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const STORAGE_KEY = 'vitrina_offline_v6';
+  const USER_KEY = 'vitrina_user_name_v1';
+  const SUPABASE_URL = 'https://drftkjigbnofzstdyayw.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_2SKM49aWAse-WQ2IG1qKgw_kNnzcsw5';
+  const SB_BATCHES = `${SUPABASE_URL}/rest/v1/vitrina_batches`;
+  const SB_CATALOG = `${SUPABASE_URL}/rest/v1/vitrina_custom_catalog`;
+
+  let currentUser = '';
+  let syncStatus = 'syncing';
+  let syncInFlight = false;
+
+  try { currentUser = (localStorage.getItem(USER_KEY) || '').trim(); } catch (_) {}
+
+  let lastSyncError = '';
+
+  function fetchWithTimeout(url, opts = {}, ms = 10000) {
+    const ctrl = new AbortController();
+    const t = setTimeout(() => ctrl.abort(), ms);
+    return fetch(url, { ...opts, signal: ctrl.signal }).finally(() => clearTimeout(t));
+  }
+
+  window.addEventListener('error', (ev) => {
+    const msg = (ev && ev.message) ? String(ev.message).slice(0, 40) : 'error';
+    setSyncUI('offline', `JS: ${msg}`);
+  });
+  window.addEventListener('unhandledrejection', (ev) => {
+    const r = ev && ev.reason;
+    const msg = (r && r.message) ? String(r.message).slice(0, 40) : 'promise';
+    setSyncUI('offline', `Err: ${msg}`);
+  });
+
+  function sbHeaders(extra = {}) {
+    const h = {
+      'apikey': SUPABASE_KEY,
+      'Content-Type': 'application/json',
+      ...extra
+    };
+    if (SUPABASE_KEY.startsWith('eyJ')) {
+      h['Authorization'] = `Bearer ${SUPABASE_KEY}`;
+    }
+    return h;
+  }
+
+  function setSyncUI(status, text) {
+    syncStatus = status;
+    const dot = document.getElementById('syncDot');
+    const btn = document.getElementById('btnSyncNow');
+    if (dot) dot.className = `sync-dot ${status}`;
+    if (btn) btn.title = text || (status === 'online' ? 'Онлайн' : 'Офлайн');
+  }
+
+  function updateUserUI() {
+    const lbl = document.getElementById('userLabel');
+    if (lbl) lbl.textContent = currentUser ? currentUser : 'Кто на смене?';
+  }
+
+  function rowFromBatch(b, statusOverride) {
+    const status = statusOverride || (b.writtenOffAt ? 'written_off' : 'active');
+    return {
+      id: b.id,
+      product_id: b.name,
+      name: b.name,
+      category: b.cat || '',
+      shelf_days: Math.max(1, parseInt(b.days, 10) || 1),
+      qty: Math.max(1, parseInt(b.qty, 10) || 1),
+      placed_date: b.placedDate,
+      expiry_date: calcExpiry(b.placedDate, b.days),
+      status,
+      placed_by: b.placedBy || '',
+      written_off_by: b.writtenOffBy || '',
+      written_off_date: b.writtenOffAt || null,
+      updated_at: new Date().toISOString()
+    };
+  }
+
+  function batchFromRow(r) {
+    return {
+      id: r.id,
+      name: r.name,
+      cat: r.category || '',
+      days: Number(r.shelf_days) || 1,
+      qty: Number(r.qty) || 1,
+      placedDate: r.placed_date,
+      writtenOffAt: r.status === 'written_off' ? (r.written_off_date || getTodayISO()) : null,
+      placedBy: r.placed_by || '',
+      writtenOffBy: r.written_off_by || ''
+    };
+  }
+
+  async function sbUpsertBatch(b, statusOverride) {
+    try {
+      const resp = await fetch(`${SB_BATCHES}?on_conflict=id`, {
+        method: 'POST',
+        headers: sbHeaders({ 'Prefer': 'resolution=merge-duplicates,return=minimal' }),
+        body: JSON.stringify([rowFromBatch(b, statusOverride)])
+      });
+      if (!resp.ok) throw new Error('HTTP ' + resp.status);
+      setSyncUI('online', 'Общая · онлайн');
+    } catch (_) {
+      setSyncUI('offline', 'Офлайн (локально)');
+    }
+  }
+
+  async function sbPatchBatch(id, patch) {
+    try {
+      const body = { ...patch, updated_at: new Date().toISOString() };
+      const resp = await fetch(`${SB_BATCHES}?id=eq.${encodeURIComponent(id)}`, {
+        method: 'PATCH',
+        headers: sbHeaders({ 'Prefer': 'return=minimal' }),
+        body: JSON.stringify(body)
+      });
+      if (!resp.ok) throw new Error('HTTP ' + resp.status);
+      setSyncUI('online', 'Общая · онлайн');
+    } catch (_) {
+      setSyncUI('offline', 'Офлайн (локально)');
+    }
+  }
+
+  async function sbPatchBatches(ids, patch) {
+    if (!ids.length) return;
+    try {
+      const encoded = ids.map(i => `"${String(i).replace(/"/g, '')}"`).join(',');
+      const body = { ...patch, updated_at: new Date().toISOString() };
+      const resp = await fetch(`${SB_BATCHES}?id=in.(${encodeURIComponent(encoded)})`, {
+        method: 'PATCH',
+        headers: sbHeaders({ 'Prefer': 'return=minimal' }),
+        body: JSON.stringify(body)
+      });
+      if (!resp.ok) throw new Error('HTTP ' + resp.status);
+      setSyncUI('online', 'Общая · онлайн');
+    } catch (_) {
+      setSyncUI('offline', 'Офлайн (локально)');
+    }
+  }
+
+  async function sbUpsertCatalogItem(item) {
+    try {
+      const row = {
+        id: item.id,
+        name: item.name,
+        category: item.cat || 'Прочее',
+        shelf_days: Math.max(1, parseInt(item.days, 10) || 1),
+        created_by: item.createdBy || '',
+        created_at: new Date().toISOString()
+      };
+      const resp = await fetch(`${SB_CATALOG}?on_conflict=id`, {
+        method: 'POST',
+        headers: sbHeaders({ 'Prefer': 'resolution=merge-duplicates,return=minimal' }),
+        body: JSON.stringify([row])
+      });
+      if (!resp.ok) throw new Error('HTTP ' + resp.status);
+      setSyncUI('online', 'Общая · онлайн');
+    } catch (_) {
+      setSyncUI('offline', 'Офлайн (локально)');
+    }
+  }
+
+  async function syncFromSupabase(showMsg = false) {
+    if (syncInFlight) return;
+    syncInFlight = true;
+    if (showMsg || syncStatus !== 'online') setSyncUI('syncing', 'Обновление…');
+    try {
+      const [bResp, cResp] = await Promise.all([
+        fetchWithTimeout(`${SB_BATCHES}?select=*&status=neq.deleted&order=updated_at.desc`, { headers: sbHeaders(), cache: 'no-store' }, 10000),
+        fetchWithTimeout(`${SB_CATALOG}?select=*&order=created_at.desc`, { headers: sbHeaders(), cache: 'no-store' }, 10000)
+      ]);
+      if (!bResp.ok) {
+        let detail = '';
+        try { detail = (await bResp.text()).slice(0, 120); } catch (_) {}
+        throw new Error(`HTTP ${bResp.status}${detail ? ': ' + detail : ''}`);
+      }
+      const rows = await bResp.json();
+      const catRows = cResp.ok ? await cResp.json() : [];
+
+      if (Array.isArray(rows) && rows.length === 0) {
+        const anyResp = await fetch(`${SB_BATCHES}?select=id&limit=1`, { headers: sbHeaders(), cache: 'no-store' });
+        const anyRows = anyResp.ok ? await anyResp.json() : [];
+        if (Array.isArray(anyRows) && anyRows.length === 0 && DEFAULT_BATCHES.length > 0) {
+          const seed = DEFAULT_BATCHES.map(b => rowFromBatch({ ...b, placedBy: '' }, 'active'));
+          await fetch(`${SB_BATCHES}?on_conflict=id`, {
+            method: 'POST',
+            headers: sbHeaders({ 'Prefer': 'resolution=merge-duplicates,return=minimal' }),
+            body: JSON.stringify(seed)
+          });
+          state.batches = DEFAULT_BATCHES.map(b => ({ ...b, placedBy: '' }));
+        } else {
+          state.batches = [];
+        }
+      } else if (Array.isArray(rows)) {
+        state.batches = rows.map(batchFromRow);
+      }
+
+      if (Array.isArray(catRows)) {
+        state.customCatalog = catRows.map(r => ({
+          id: r.id,
+          name: r.name,
+          days: Number(r.shelf_days) || 1,
+          cat: r.category || 'Прочее',
+          createdBy: r.created_by || ''
+        }));
+      }
+
+      saveState();
+      render();
+      setSyncUI('online', 'Общая · онлайн');
+      if (showMsg) showToast('Общая витрина обновлена');
+    } catch (err) {
+      lastSyncError = err && err.message ? err.message : 'Нет сети';
+      const shortErr = lastSyncError.includes('abort') ? 'Таймаут' : (lastSyncError.startsWith('HTTP ') ? lastSyncError.split(':')[0] : 'Нет сети');
+      setSyncUI('offline', `Офлайн · ${shortErr}`);
+      if (showMsg) showToast(`Ошибка базы: ${lastSyncError}`);
+    } finally {
+      syncInFlight = false;
+    }
+  }
+  const DEFAULT_BATCHES = [
+  {
+    "id": "sky_2",
+    "name": "Эскимо Сникерс",
+    "days": 5,
+    "qty": 1,
+    "placedDate": "2026-12-19",
+    "writtenOffAt": null
+  },
+  {
+    "id": "sky_3",
+    "name": "Эскимо нутелла",
+    "days": 5,
+    "qty": 1,
+    "placedDate": "2026-12-17",
+    "writtenOffAt": null
+  },
+  {
+    "id": "sky_4",
+    "name": "Эскимо Нутелла",
+    "days": 5,
+    "qty": 1,
+    "placedDate": "2026-12-18",
+    "writtenOffAt": null
+  },
+  {
+    "id": "sky_5",
+    "name": "Эскимо Вишня",
+    "days": 5,
+    "qty": 1,
+    "placedDate": "2026-12-20",
+    "writtenOffAt": null
+  },
+  {
+    "id": "sky_6",
+    "name": "Шокостик (Батончик)",
+    "days": 14,
+    "qty": 3,
+    "placedDate": "2026-12-17",
+    "writtenOffAt": null
+  },
+  {
+    "id": "sky_7",
+    "name": "Шокостик (Батончик)",
+    "days": 14,
+    "qty": 4,
+    "placedDate": "2026-12-14",
+    "writtenOffAt": null
+  },
+  {
+    "id": "sky_8",
+    "name": "Чизкейк Фисташка-малина",
+    "days": 3,
+    "qty": 1,
+    "placedDate": "2026-12-19",
+    "writtenOffAt": null
+  },
+  {
+    "id": "sky_9",
+    "name": "Чизкейк Фисташка-малина",
+    "days": 3,
+    "qty": 1,
+    "placedDate": "2026-12-19",
+    "writtenOffAt": null
+  },
+  {
+    "id": "sky_10",
+    "name": "Чизкейк Сникерс",
+    "days": 3,
+    "qty": 1,
+    "placedDate": "2026-12-19",
+    "writtenOffAt": null
+  },
+  {
+    "id": "sky_11",
+    "name": "Финик Фисташка",
+    "days": 45,
+    "qty": 5,
+    "placedDate": "2026-12-13",
+    "writtenOffAt": null
+  },
+  {
+    "id": "sky_12",
+    "name": "Финик Кокос",
+    "days": 45,
+    "qty": 5,
+    "placedDate": "2026-12-13",
+    "writtenOffAt": null
+  },
+  {
+    "id": "sky_13",
+    "name": "Трюфель Фисташка-малина",
+    "days": 14,
+    "qty": 2,
+    "placedDate": "2026-12-08",
+    "writtenOffAt": null
+  },
+  {
+    "id": "sky_14",
+    "name": "Трюфель Фисташка-малина",
+    "days": 14,
+    "qty": 5,
+    "placedDate": "2026-12-18",
+    "writtenOffAt": null
+  },
+  {
+    "id": "sky_15",
+    "name": "Трубочка со сгущенкой",
+    "days": 5,
+    "qty": 10,
+    "placedDate": "2026-12-18",
+    "writtenOffAt": null
+  },
+  {
+    "id": "sky_16",
+    "name": "Трайфл Сникерс",
+    "days": 5,
+    "qty": 1,
+    "placedDate": "2026-12-20",
+    "writtenOffAt": null
+  },
+  {
+    "id": "sky_17",
+    "name": "Торт Шоколад-апельсин",
+    "days": 2,
+    "qty": 2,
+    "placedDate": "2026-12-20",
+    "writtenOffAt": null
+  },
+  {
+    "id": "sky_18",
+    "name": "Торт Морковный",
+    "days": 3,
+    "qty": 8,
+    "placedDate": "2026-12-19",
+    "writtenOffAt": null
+  },
+  {
+    "id": "sky_19",
+    "name": "Торт Маковый",
+    "days": 3,
+    "qty": 1,
+    "placedDate": "2026-12-19",
+    "writtenOffAt": null
+  },
+  {
+    "id": "sky_20",
+    "name": "Сендвич-суфле Фисташка",
+    "days": 3,
+    "qty": 1,
+    "placedDate": "2026-12-19",
+    "writtenOffAt": null
+  },
+  {
+    "id": "sky_21",
+    "name": "Сендвич-суфле Фисташка",
+    "days": 3,
+    "qty": 2,
+    "placedDate": "2026-12-19",
+    "writtenOffAt": null
+  },
+  {
+    "id": "sky_22",
+    "name": "Сендвич-суфле Фисташка",
+    "days": 3,
+    "qty": 1,
+    "placedDate": "2026-12-20",
+    "writtenOffAt": null
+  },
+  {
+    "id": "sky_23",
+    "name": "Сендвич-суфле Фисташка",
+    "days": 3,
+    "qty": 2,
+    "placedDate": "2026-12-21",
+    "writtenOffAt": null
+  },
+  {
+    "id": "sky_24",
+    "name": "Рокки",
+    "days": 14,
+    "qty": 5,
+    "placedDate": "2026-12-14",
+    "writtenOffAt": null
+  },
+  {
+    "id": "sky_25",
+    "name": "Птичье молоко",
+    "days": 5,
+    "qty": 3,
+    "placedDate": "2026-12-20",
+    "writtenOffAt": null
+  },
+  {
+    "id": "sky_26",
+    "name": "Макарон Орео",
+    "days": 5,
+    "qty": 2,
+    "placedDate": "2026-12-19",
+    "writtenOffAt": null
+  },
+  {
+    "id": "sky_27",
+    "name": "Макарон Кокос",
+    "days": 5,
+    "qty": 1,
+    "placedDate": "2026-12-19",
+    "writtenOffAt": null
+  },
+  {
+    "id": "sky_28",
+    "name": "Макарон Карамель",
+    "days": 5,
+    "qty": 2,
+    "placedDate": "2026-12-19",
+    "writtenOffAt": null
+  },
+  {
+    "id": "sky_29",
+    "name": "Макарон Вишня-шоколад",
+    "days": 5,
+    "qty": 1,
+    "placedDate": "2026-12-19",
+    "writtenOffAt": null
+  },
+  {
+    "id": "sky_30",
+    "name": "Макарон Арахис",
+    "days": 5,
+    "qty": 2,
+    "placedDate": "2026-12-19",
+    "writtenOffAt": null
+  },
+  {
+    "id": "sky_31",
+    "name": "Макарон Арахис",
+    "days": 5,
+    "qty": 1,
+    "placedDate": "2026-12-19",
+    "writtenOffAt": null
+  },
+  {
+    "id": "sky_32",
+    "name": "Кекс Лимонный",
+    "days": 4,
+    "qty": 1,
+    "placedDate": "2026-12-19",
+    "writtenOffAt": null
+  },
+  {
+    "id": "sky_33",
+    "name": "Кейк-попс мишка",
+    "days": 5,
+    "qty": 3,
+    "placedDate": "2026-12-19",
+    "writtenOffAt": null
+  },
+  {
+    "id": "sky_34",
+    "name": "Картошка медовая",
+    "days": 4,
+    "qty": 4,
+    "placedDate": "2026-12-19",
+    "writtenOffAt": null
+  },
+  {
+    "id": "sky_35",
+    "name": "Донат Яблоко-Корица",
+    "days": 3,
+    "qty": 3,
+    "placedDate": "2026-12-19",
+    "writtenOffAt": null
+  },
+  {
+    "id": "sky_36",
+    "name": "Донат Орео",
+    "days": 3,
+    "qty": 2,
+    "placedDate": "2026-12-19",
+    "writtenOffAt": null
+  },
+  {
+    "id": "sky_37",
+    "name": "Донат Орео",
+    "days": 3,
+    "qty": 4,
+    "placedDate": "2026-12-20",
+    "writtenOffAt": null
+  },
+  {
+    "id": "sky_38",
+    "name": "Донат Клубника",
+    "days": 3,
+    "qty": 2,
+    "placedDate": "2026-12-19",
+    "writtenOffAt": null
+  },
+  {
+    "id": "sky_39",
+    "name": "Вупи-пай Матча",
+    "days": 3,
+    "qty": 1,
+    "placedDate": "2026-12-20",
+    "writtenOffAt": null
+  },
+  {
+    "id": "sky_40",
+    "name": "Вупи-пай Малина",
+    "days": 3,
+    "qty": 1,
+    "placedDate": "2026-12-21",
+    "writtenOffAt": null
+  },
+  {
+    "id": "sky_41",
+    "name": "Вупи-пай Буэно",
+    "days": 3,
+    "qty": 1,
+    "placedDate": "2026-12-20",
+    "writtenOffAt": null
+  },
+  {
+    "id": "sky_42",
+    "name": "Кекс Лимонный",
+    "days": 4,
+    "qty": 1,
+    "placedDate": "2026-12-19",
+    "writtenOffAt": null
+  },
+  {
+    "id": "sky_43",
+    "name": "Кекс Лимонный",
+    "days": 4,
+    "qty": 1,
+    "placedDate": "2026-12-20",
+    "writtenOffAt": null
+  },
+  {
+    "id": "sky_44",
+    "name": "Тирамису (Горшкова)",
+    "days": 3,
+    "qty": 1,
+    "placedDate": "2026-12-20",
+    "writtenOffAt": null
+  },
+  {
+    "id": "sky_45",
+    "name": "Тошка-картошка",
+    "days": 3,
+    "qty": 3,
+    "placedDate": "2026-12-21",
+    "writtenOffAt": null
+  },
+  {
+    "id": "sky_46",
+    "name": "Чизкейк Манго-маракуйя",
+    "days": 3,
+    "qty": 1,
+    "placedDate": "2026-12-21",
+    "writtenOffAt": null
+  },
+  {
+    "id": "sky_47",
+    "name": "Чизкейк Шоколад-фундук",
+    "days": 3,
+    "qty": 1,
+    "placedDate": "2026-12-21",
+    "writtenOffAt": null
+  },
+  {
+    "id": "sky_48",
+    "name": "Кекс Банановый",
+    "days": 4,
+    "qty": 1,
+    "placedDate": "2026-12-20",
+    "writtenOffAt": null
+  },
+  {
+    "id": "sky_49",
+    "name": "Кекс Банановый",
+    "days": 4,
+    "qty": 1,
+    "placedDate": "2026-12-21",
+    "writtenOffAt": null
+  },
+  {
+    "id": "sky_50",
+    "name": "Донат Клубника",
+    "days": 3,
+    "qty": 3,
+    "placedDate": "2026-12-21",
+    "writtenOffAt": null
+  },
+  {
+    "id": "sky_51",
+    "name": "Торт Маковый",
+    "days": 3,
+    "qty": 3,
+    "placedDate": "2026-12-21",
+    "writtenOffAt": null
+  },
+  {
+    "id": "sky_52",
+    "name": "Эскимо Вишня",
+    "days": 5,
+    "qty": 3,
+    "placedDate": "2026-12-21",
+    "writtenOffAt": null
+  },
+  {
+    "id": "sky_53",
+    "name": "Шу Карамельное пралине",
+    "days": 2,
+    "qty": 3,
+    "placedDate": "2026-12-21",
+    "writtenOffAt": null
+  },
+  {
+    "id": "sky_54",
+    "name": "Сырок Сгущенка",
+    "days": 3,
+    "qty": 4,
+    "placedDate": "2026-12-21",
+    "writtenOffAt": null
+  }
+];
+  const DEFAULT_CATALOG = [
+  {
+    "id": "sc_1",
+    "name": "Донат Клубника",
+    "days": 3,
+    "cat": "Донаты",
+    "supplier": "Восток-Запад"
+  },
+  {
+    "id": "sc_2",
+    "name": "Донат Карамель",
+    "days": 3,
+    "cat": "Донаты",
+    "supplier": "Восток-Запад"
+  },
+  {
+    "id": "sc_3",
+    "name": "Донат Яблоко-Корица",
+    "days": 3,
+    "cat": "Донаты",
+    "supplier": "Восток-Запад"
+  },
+  {
+    "id": "sc_4",
+    "name": "Донат Шоколад",
+    "days": 3,
+    "cat": "Донаты",
+    "supplier": "Восток-Запад"
+  },
+  {
+    "id": "sc_5",
+    "name": "Донат Орео",
+    "days": 3,
+    "cat": "Донаты",
+    "supplier": "Восток-Запад"
+  },
+  {
+    "id": "sc_6",
+    "name": "Донат Орех",
+    "days": 3,
+    "cat": "Донаты",
+    "supplier": "Восток-Запад"
+  },
+  {
+    "id": "sc_7",
+    "name": "Эскимо Вишня",
+    "days": 5,
+    "cat": "Эскимо",
+    "supplier": "БПЖ"
+  },
+  {
+    "id": "sc_8",
+    "name": "Эскимо Нутелла",
+    "days": 5,
+    "cat": "Эскимо",
+    "supplier": "БПЖ"
+  },
+  {
+    "id": "sc_9",
+    "name": "Эскимо Сникерс",
+    "days": 5,
+    "cat": "Эскимо",
+    "supplier": "БПЖ"
+  },
+  {
+    "id": "sc_10",
+    "name": "Вупи-пай Малина",
+    "days": 3,
+    "cat": "Вупи-пай",
+    "supplier": "Рулог"
+  },
+  {
+    "id": "sc_11",
+    "name": "Вупи-пай Матча",
+    "days": 3,
+    "cat": "Вупи-пай",
+    "supplier": "Рулог"
+  },
+  {
+    "id": "sc_12",
+    "name": "Вупи-пай Сгущенка",
+    "days": 3,
+    "cat": "Вупи-пай",
+    "supplier": "Рулог"
+  },
+  {
+    "id": "sc_13",
+    "name": "Вупи-пай Лимон",
+    "days": 3,
+    "cat": "Вупи-пай",
+    "supplier": "Рулог"
+  },
+  {
+    "id": "sc_14",
+    "name": "Вупи-пай Буэно",
+    "days": 3,
+    "cat": "Вупи-пай",
+    "supplier": "Рулог"
+  },
+  {
+    "id": "sc_15",
+    "name": "Печенье Фисташка",
+    "days": 4,
+    "cat": "Печенье",
+    "supplier": "Рулог"
+  },
+  {
+    "id": "sc_16",
+    "name": "Печенье Брауни-фундук",
+    "days": 4,
+    "cat": "Печенье",
+    "supplier": "Прочее"
+  },
+  {
+    "id": "sc_17",
+    "name": "Печенье Грецкий Орех",
+    "days": 4,
+    "cat": "Печенье",
+    "supplier": "Прочее"
+  },
+  {
+    "id": "sc_18",
+    "name": "Медовик Карамель",
+    "days": 3,
+    "cat": "Торты и кексы",
+    "supplier": "Горшкова"
+  },
+  {
+    "id": "sc_19",
+    "name": "Медовик Малина",
+    "days": 3,
+    "cat": "Торты и кексы",
+    "supplier": "Авагимян"
+  },
+  {
+    "id": "sc_20",
+    "name": "Медовик (Горшкова)",
+    "days": 2,
+    "cat": "Торты и кексы",
+    "supplier": "Горшкова"
+  },
+  {
+    "id": "sc_21",
+    "name": "Торт Маковый",
+    "days": 3,
+    "cat": "Торты и кексы",
+    "supplier": "Авагимян"
+  },
+  {
+    "id": "sc_22",
+    "name": "Кекс Мак-карамель",
+    "days": 3,
+    "cat": "Торты и кексы",
+    "supplier": "Горшкова"
+  },
+  {
+    "id": "sc_23",
+    "name": "Брауни Клюква-мята",
+    "days": 3,
+    "cat": "Торты и кексы",
+    "supplier": "Рулог"
+  },
+  {
+    "id": "sc_24",
+    "name": "Брауни Вишня",
+    "days": 3,
+    "cat": "Торты и кексы",
+    "supplier": "Горшкова"
+  },
+  {
+    "id": "sc_25",
+    "name": "Тарт Шоколад (Ломтик)",
+    "days": 2,
+    "cat": "Пирожные",
+    "supplier": "Авагимян"
+  },
+  {
+    "id": "sc_26",
+    "name": "Тарталетка Ягодная (Авагимян)",
+    "days": 2,
+    "cat": "Пирожные",
+    "supplier": "Авагимян"
+  },
+  {
+    "id": "sc_27",
+    "name": "Тирамису (Горшкова)",
+    "days": 3,
+    "cat": "Торты и кексы",
+    "supplier": "Горшкова"
+  },
+  {
+    "id": "sc_28",
+    "name": "Тирамису Матча",
+    "days": 2,
+    "cat": "Торты и кексы",
+    "supplier": "Авагимян"
+  },
+  {
+    "id": "sc_29",
+    "name": "Тирамису Клубника",
+    "days": 2,
+    "cat": "Торты и кексы",
+    "supplier": "Авагимян"
+  },
+  {
+    "id": "sc_30",
+    "name": "Торт Ванильный с ягодами",
+    "days": 2,
+    "cat": "Торты и кексы",
+    "supplier": "Авагимян"
+  },
+  {
+    "id": "sc_31",
+    "name": "Эклер Ягоды",
+    "days": 2,
+    "cat": "Пирожные",
+    "supplier": "Авагимян"
+  },
+  {
+    "id": "sc_32",
+    "name": "Эклер Мак-сгущенка",
+    "days": 2,
+    "cat": "Пирожные",
+    "supplier": "Авагимян"
+  },
+  {
+    "id": "sc_33",
+    "name": "Сырок Сгущенка",
+    "days": 3,
+    "cat": "Пирожные",
+    "supplier": "Горшкова"
+  },
+  {
+    "id": "sc_34",
+    "name": "Трюфель Бобы Тонка",
+    "days": 14,
+    "cat": "Конфеты и трюфели",
+    "supplier": "Авагимян"
+  },
+  {
+    "id": "sc_35",
+    "name": "Трюфель Грецкий орех",
+    "days": 14,
+    "cat": "Конфеты и трюфели",
+    "supplier": "Авагимян"
+  },
+  {
+    "id": "sc_36",
+    "name": "Трюфель Фундук",
+    "days": 14,
+    "cat": "Конфеты и трюфели",
+    "supplier": "Авагимян"
+  },
+  {
+    "id": "sc_37",
+    "name": "Трюфель Фитнес",
+    "days": 14,
+    "cat": "Конфеты и трюфели",
+    "supplier": "Авагимян"
+  },
+  {
+    "id": "sc_38",
+    "name": "Трюфель Фисташка-малина",
+    "days": 14,
+    "cat": "Конфеты и трюфели",
+    "supplier": "Авагимян"
+  },
+  {
+    "id": "sc_39",
+    "name": "Трюфель Кокос-манго",
+    "days": 14,
+    "cat": "Конфеты и трюфели",
+    "supplier": "Авагимян"
+  },
+  {
+    "id": "sc_40",
+    "name": "Моти Манго",
+    "days": 2,
+    "cat": "Моти",
+    "supplier": "Авагимян"
+  },
+  {
+    "id": "sc_41",
+    "name": "Моти Личи-Малина",
+    "days": 2,
+    "cat": "Моти",
+    "supplier": "Авагимян"
+  },
+  {
+    "id": "sc_42",
+    "name": "Моти Карамель",
+    "days": 2,
+    "cat": "Моти",
+    "supplier": "Авагимян"
+  },
+  {
+    "id": "sc_43",
+    "name": "Моти Банан-нутелла",
+    "days": 2,
+    "cat": "Моти",
+    "supplier": "Авагимян"
+  },
+  {
+    "id": "sc_44",
+    "name": "Моти Черника",
+    "days": 2,
+    "cat": "Моти",
+    "supplier": "Авагимян"
+  },
+  {
+    "id": "sc_45",
+    "name": "Макарон Фисташка",
+    "days": 5,
+    "cat": "Макароны",
+    "supplier": "Бундук"
+  },
+  {
+    "id": "sc_46",
+    "name": "Макарон Орео",
+    "days": 5,
+    "cat": "Макароны",
+    "supplier": "Бундук"
+  },
+  {
+    "id": "sc_47",
+    "name": "Макарон Смородина",
+    "days": 5,
+    "cat": "Макароны",
+    "supplier": "Бундук"
+  },
+  {
+    "id": "sc_48",
+    "name": "Макарон Горгонзола",
+    "days": 5,
+    "cat": "Макароны",
+    "supplier": "Бундук"
+  },
+  {
+    "id": "sc_49",
+    "name": "Макарон Арахис",
+    "days": 5,
+    "cat": "Макароны",
+    "supplier": "Бундук"
+  },
+  {
+    "id": "sc_50",
+    "name": "Макарон Манго-маракуйя",
+    "days": 5,
+    "cat": "Макароны",
+    "supplier": "Бундук"
+  },
+  {
+    "id": "sc_51",
+    "name": "Макарон Вишня-шоколад",
+    "days": 5,
+    "cat": "Макароны",
+    "supplier": "Бундук"
+  },
+  {
+    "id": "sc_52",
+    "name": "Макарон Кокос",
+    "days": 5,
+    "cat": "Макароны",
+    "supplier": "Бундук"
+  },
+  {
+    "id": "sc_53",
+    "name": "Финик Кокос",
+    "days": 45,
+    "cat": "Финики",
+    "supplier": "БПЖ"
+  },
+  {
+    "id": "sc_54",
+    "name": "Финик Фундук",
+    "days": 45,
+    "cat": "Финики",
+    "supplier": "БПЖ"
+  },
+  {
+    "id": "sc_55",
+    "name": "Финик Соль",
+    "days": 45,
+    "cat": "Финики",
+    "supplier": "БПЖ"
+  },
+  {
+    "id": "sc_56",
+    "name": "Финик Сникерс",
+    "days": 45,
+    "cat": "Финики",
+    "supplier": "БПЖ"
+  },
+  {
+    "id": "sc_57",
+    "name": "Кейк-попс мишка",
+    "days": 5,
+    "cat": "Пирожные",
+    "supplier": "БПЖ"
+  },
+  {
+    "id": "sc_58",
+    "name": "Трайфл Тирамису",
+    "days": 5,
+    "cat": "Трайфлы",
+    "supplier": "БПЖ"
+  },
+  {
+    "id": "sc_59",
+    "name": "Трайфл Фисташка-малина",
+    "days": 5,
+    "cat": "Трайфлы",
+    "supplier": "БПЖ"
+  },
+  {
+    "id": "sc_60",
+    "name": "Трайфл Сникерс",
+    "days": 5,
+    "cat": "Трайфлы",
+    "supplier": "БПЖ"
+  },
+  {
+    "id": "sc_61",
+    "name": "Сендвич-суфле Фисташка",
+    "days": 3,
+    "cat": "Пирожные",
+    "supplier": "Рулог"
+  },
+  {
+    "id": "sc_62",
+    "name": "Шокостик (Батончик)",
+    "days": 14,
+    "cat": "Конфеты и трюфели",
+    "supplier": "Рулог"
+  },
+  {
+    "id": "sc_63",
+    "name": "Рокки",
+    "days": 14,
+    "cat": "Конфеты и трюфели",
+    "supplier": "Авагимян"
+  },
+  {
+    "id": "sc_64",
+    "name": "Трубочка со сгущенкой",
+    "days": 5,
+    "cat": "Пирожные",
+    "supplier": "Авагимян"
+  },
+  {
+    "id": "sc_65",
+    "name": "Птичье молоко",
+    "days": 5,
+    "cat": "Торты и кексы",
+    "supplier": "БПЖ"
+  },
+  {
+    "id": "sc_66",
+    "name": "Торт Шоколад-орех",
+    "days": 5,
+    "cat": "Торты и кексы",
+    "supplier": "БПЖ"
+  },
+  {
+    "id": "sc_67",
+    "name": "Торт Шоколад-апельсин",
+    "days": 2,
+    "cat": "Торты и кексы",
+    "supplier": "Авагимян"
+  },
+  {
+    "id": "sc_68",
+    "name": "Творожное кольцо",
+    "days": 4,
+    "cat": "Пирожные",
+    "supplier": "Горшкова"
+  },
+  {
+    "id": "sc_69",
+    "name": "Картошка медовая",
+    "days": 4,
+    "cat": "Пирожные",
+    "supplier": "Рулог"
+  },
+  {
+    "id": "sc_70",
+    "name": "Тошка-картошка",
+    "days": 3,
+    "cat": "Пирожные",
+    "supplier": "Прочее"
+  },
+  {
+    "id": "sc_71",
+    "name": "Тарталетка Ванильная с ягодами",
+    "days": 2,
+    "cat": "Пирожные",
+    "supplier": "Авагимян"
+  },
+  {
+    "id": "sc_72",
+    "name": "Торт Морковный",
+    "days": 3,
+    "cat": "Торты и кексы",
+    "supplier": "Горшкова"
+  },
+  {
+    "id": "sc_73",
+    "name": "Чизкейк Сникерс",
+    "days": 3,
+    "cat": "Чизкейки",
+    "supplier": "Авагимян"
+  },
+  {
+    "id": "sc_74",
+    "name": "Чизкейк Фисташка-малина",
+    "days": 3,
+    "cat": "Чизкейки",
+    "supplier": "Авагимян"
+  },
+  {
+    "id": "sc_75",
+    "name": "Чизкейк Вишня",
+    "days": 3,
+    "cat": "Чизкейки",
+    "supplier": "Авагимян"
+  },
+  {
+    "id": "sc_76",
+    "name": "Чизкейк Манго-маракуйя",
+    "days": 3,
+    "cat": "Чизкейки",
+    "supplier": "Авагимян"
+  },
+  {
+    "id": "sc_77",
+    "name": "Чизкейк Шоколад-фундук",
+    "days": 3,
+    "cat": "Чизкейки",
+    "supplier": "Авагимян"
+  },
+  {
+    "id": "sc_78",
+    "name": "Чизкейк Вишня-шоколад",
+    "days": 3,
+    "cat": "Чизкейки",
+    "supplier": "Горшкова"
+  },
+  {
+    "id": "sc_79",
+    "name": "Наполеон",
+    "days": 2,
+    "cat": "Торты и кексы",
+    "supplier": "Горшкова"
+  },
+  {
+    "id": "sc_80",
+    "name": "Шу Карамельное пралине",
+    "days": 2,
+    "cat": "Пирожные",
+    "supplier": "Горшкова"
+  },
+  {
+    "id": "sc_81",
+    "name": "Сан-Себастьян шоколад",
+    "days": 3,
+    "cat": "Торты и кексы",
+    "supplier": "Авагимян"
+  },
+  {
+    "id": "sc_82",
+    "name": "Баннофи",
+    "days": 2,
+    "cat": "Торты и кексы",
+    "supplier": "Горшкова"
+  },
+  {
+    "id": "sc_83",
+    "name": "Кекс Лимонный",
+    "days": 4,
+    "cat": "Торты и кексы",
+    "supplier": "Рулог"
+  },
+  {
+    "id": "sc_84",
+    "name": "Пирог Смородина",
+    "days": 2,
+    "cat": "Торты и кексы",
+    "supplier": "Горшкова"
+  },
+  {
+    "id": "sc_85",
+    "name": "Творожное кольцо Черника",
+    "days": 2,
+    "cat": "Пирожные",
+    "supplier": "Горшкова"
+  },
+  {
+    "id": "sc_86",
+    "name": "Тарт вишня",
+    "days": 2,
+    "cat": "Пирожные",
+    "supplier": "Авагимян"
+  },
+  {
+    "id": "sc_87",
+    "name": "Макарон Карамель",
+    "days": 5,
+    "cat": "Макароны",
+    "supplier": "Бундук"
+  },
+  {
+    "id": "sc_88",
+    "name": "Банановый хлеб",
+    "days": 4,
+    "cat": "Торты и кексы",
+    "supplier": "Бундук"
+  },
+  {
+    "id": "sc_89",
+    "name": "Финик Фисташка",
+    "days": 45,
+    "cat": "Финики",
+    "supplier": "БПЖ"
+  },
+  {
+    "id": "sc_90",
+    "name": "Кекс Банановый",
+    "days": 4,
+    "cat": "Торты и кексы",
+    "supplier": "Бундук"
+  }
+];
+
+  const MONTHS_SHORT = ['янв','фев','мар','апр','мая','июн','июл','авг','сен','окт','ноя','дек'];
+  const MONTHS_FULL = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+  const MONTHS_NOM = ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+  const WEEKDAYS = ['вс','пн','вт','ср','чт','пт','сб'];
+  const CAT_ORDER = ['Все','Донаты','Эскимо','Вупи-пай','Печенье','Торты и кексы','Пирожные','Моти','Макароны','Чизкейки','Конфеты и трюфели','Финики','Трайфлы','Прочее'];
+
+  function pad(n) { return String(n).padStart(2, '0'); }
+  function toISODate(d) { return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; }
+  function getTodayISO() { return toISODate(new Date()); }
+  function parseISODate(str) {
+    const [y, m, d] = str.split('-').map(Number);
+    return new Date(y, m - 1, d);
+  }
+  function addDays(isoStr, days) {
+    const d = parseISODate(isoStr);
+    d.setDate(d.getDate() + days);
+    return toISODate(d);
+  }
+  function diffDays(isoA, isoB) {
+    const a = parseISODate(isoA);
+    const b = parseISODate(isoB);
+    return Math.round((a - b) / 86400000);
+  }
+  function formatShort(isoStr) {
+    const d = parseISODate(isoStr);
+    return `${d.getDate()} ${MONTHS_SHORT[d.getMonth()]}`;
+  }
+  function formatFull(isoStr) {
+    const d = parseISODate(isoStr);
+    return `${WEEKDAYS[d.getDay()]}, ${d.getDate()} ${MONTHS_FULL[d.getMonth()]}`;
+  }
+  function daysWord(n) {
+    const abs = Math.abs(n) % 100;
+    const mod = abs % 10;
+    if (abs >= 11 && abs <= 14) return 'дней';
+    if (mod === 1) return 'день';
+    if (mod >= 2 && mod <= 4) return 'дня';
+    return 'дней';
+  }
+  // Exact SC x Sky formula: day of placement is day 1 -> expiry = placed + shelfDays - 1
+  function calcExpiry(placedDate, shelfDays) {
+    return addDays(placedDate, Math.max(1, shelfDays) - 1);
+  }
+  function haptic(ms = 12) {
+    try { if (navigator.vibrate) navigator.vibrate(ms); } catch (_) {}
+  }
+  function uid() {
+    return 'b_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+  }
+
+  let todayISO = getTodayISO();
+  let selectedDate = todayISO;
+  let dateManuallyChanged = false;
+
+  // Keep today's date always synced automatically when opening or returning to the app after midnight
+  function syncTodayIfNeeded(forceRender = false) {
+    const fresh = getTodayISO();
+    if (fresh !== todayISO) {
+      todayISO = fresh;
+      if (!dateManuallyChanged) selectedDate = todayISO;
+      if (forceRender) render();
+    }
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') syncTodayIfNeeded(true);
+  });
+  window.addEventListener('focus', () => syncTodayIfNeeded(true));
+  setInterval(() => syncTodayIfNeeded(true), 60000);
+
+  let state = {
+    customCatalog: [],
+    batches: [], // { id, name, days, qty, placedDate, writtenOffAt }
+  };
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.batches)) {
+          state.batches = parsed.batches;
+          state.customCatalog = Array.isArray(parsed.customCatalog) ? parsed.customCatalog : [];
+          return;
+        }
+      }
+    } catch (_) {}
+    // Seed initial active showcase batches from SC x Sky (Выкладка)
+    state.batches = DEFAULT_BATCHES.map(b => ({ ...b }));
+  }
+
+  function saveState() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+  }
+
+  function getCatalog() {
+    return [...state.customCatalog, ...DEFAULT_CATALOG];
+  }
+
+  let currentTab = 'placed';
+  let searchQuery = '';
+  let activeCat = null;
+  let activeSup = null;
+  const SUP_ORDER = ['Все', 'Авагимян', 'БПЖ', 'Восток-Запад', 'Горшкова', 'Рулог', 'Бундук', 'Прочее'];
+  let writeoffFilter = null;
+  let toastTimer = null;
+  let undoFn = null;
+  let confirmCallback = null;
+
+  // Elements
+  const appRoot = document.getElementById('appRoot');
+  const tabPlaced = document.getElementById('tabPlaced');
+  const tabWriteoff = document.getElementById('tabWriteoff');
+  const badgePlaced = document.getElementById('badgePlaced');
+  const badgeWriteoff = document.getElementById('badgeWriteoff');
+  const screenPlaced = document.getElementById('screenPlaced');
+  const screenWriteoff = document.getElementById('screenWriteoff');
+  const bottomBar = document.getElementById('bottomBar');
+
+  const selectedDateLabel = document.getElementById('selectedDateLabel');
+  const selectedDateSub = document.getElementById('selectedDateSub');
+  const datePicker = document.getElementById('datePicker');
+  const placedListTitle = document.getElementById('placedListTitle');
+  const placedListCount = document.getElementById('placedListCount');
+  const placedList = document.getElementById('placedList');
+  const searchInput = document.getElementById('searchInput');
+  const searchClear = document.getElementById('searchClear');
+  const catChips = document.getElementById('catChips');
+  const supChips = document.getElementById('supChips');
+  const catalogList = document.getElementById('catalogList');
+  const catalogCount = document.getElementById('catalogCount');
+
+  const writeoffSections = document.getElementById('writeoffSections');
+  const btnWriteoffAllToday = document.getElementById('btnWriteoffAllToday');
+
+  const toastEl = document.getElementById('toast');
+  const toastText = document.getElementById('toastText');
+  const toastUndo = document.getElementById('toastUndo');
+
+  function showToast(msg, onUndo) {
+    toastText.textContent = msg;
+    undoFn = onUndo || null;
+    if (undoFn) toastUndo.classList.remove('hidden');
+    else toastUndo.classList.add('hidden');
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      toastEl.classList.remove('show');
+      undoFn = null;
+    }, onUndo ? 4500 : 2400);
+  }
+
+  toastUndo.addEventListener('click', () => {
+    if (undoFn) {
+      undoFn();
+      undoFn = null;
+      toastEl.classList.remove('show');
+      haptic(15);
+    }
+  });
+
+  function openConfirm(title, text, okLabel, onOk) {
+    document.getElementById('confirmTitle').textContent = title;
+    document.getElementById('confirmText').textContent = text;
+    document.getElementById('btnConfirmOk').textContent = okLabel || 'Подтвердить';
+    confirmCallback = onOk;
+    document.getElementById('modalConfirm').classList.add('open');
+  }
+
+  document.getElementById('btnConfirmCancel').addEventListener('click', () => {
+    document.getElementById('modalConfirm').classList.remove('open');
+    confirmCallback = null;
+  });
+
+  document.getElementById('btnConfirmOk').addEventListener('click', () => {
+    const cb = confirmCallback;
+    confirmCallback = null;
+    document.getElementById('modalConfirm').classList.remove('open');
+    if (cb) cb();
+  });
+
+  function getStatus(batch) {
+    const exp = calcExpiry(batch.placedDate, batch.days);
+    const left = diffDays(exp, todayISO);
+    if (left < 0) return 'overdue';
+    if (left === 0) return 'today';
+    if (left === 1) return 'tomorrow';
+    return 'ok';
+  }
+
+  function setTab(tab) {
+    currentTab = tab === 'writeoff' ? 'writeoff' : 'placed';
+    tabPlaced.classList.toggle('active', currentTab === 'placed');
+    tabWriteoff.classList.toggle('active', currentTab === 'writeoff');
+    tabPlaced.setAttribute('aria-selected', String(currentTab === 'placed'));
+    tabWriteoff.setAttribute('aria-selected', String(currentTab === 'writeoff'));
+    screenPlaced.classList.toggle('hidden', currentTab !== 'placed');
+    screenWriteoff.classList.toggle('hidden', currentTab !== 'writeoff');
+
+    const showBottom = tab === 'writeoff';
+    bottomBar.classList.toggle('hidden', !showBottom);
+    appRoot.classList.toggle('no-bottom-bar', !showBottom);
+
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    render();
+  }
+
+  function updateBadges() {
+    const placedForDate = state.batches.filter(b => !b.writtenOffAt && b.placedDate === selectedDate);
+    badgePlaced.textContent = placedForDate.length;
+
+    const active = state.batches.filter(b => !b.writtenOffAt);
+    const overdueCount = active.filter(b => getStatus(b) === 'overdue').length;
+    const todayCount = active.filter(b => getStatus(b) === 'today').length;
+    const urgentCount = overdueCount + todayCount;
+    badgeWriteoff.textContent = urgentCount;
+    badgeWriteoff.classList.toggle('urgent', overdueCount > 0);
+    badgeWriteoff.classList.toggle('pale-urgent', overdueCount === 0 && todayCount > 0);
+  }
+
+  function closeAllSwipes(exceptWrap) {
+    document.querySelectorAll('.swipe-wrap.reveal').forEach(w => {
+      if (w === exceptWrap) return;
+      w.classList.remove('reveal');
+      const c = w.querySelector('.row-card');
+      if (c) {
+        c.style.transition = '';
+        c.style.transform = '';
+      }
+    });
+  }
+
+  function attachSwipe(wrap, card, onDelete) {
+    let startX = 0, startY = 0, curX = 0, curY = 0;
+    let dragging = false;
+    let lock = null; // null | 'scroll' | 'swipe'
+    let opened = false;
+
+    card.addEventListener('touchstart', (e) => {
+      if (e.target.closest('button, input')) return;
+      if (!e.touches || e.touches.length !== 1) return;
+      opened = wrap.classList.contains('reveal');
+      closeAllSwipes(wrap);
+      startX = e.touches[0].clientX;
+      startY = e.touches[0].clientY;
+      curX = startX;
+      curY = startY;
+      dragging = true;
+      lock = null;
+    }, { passive: true });
+
+    card.addEventListener('touchmove', (e) => {
+      if (!dragging || !e.touches || e.touches.length !== 1) return;
+      curX = e.touches[0].clientX;
+      curY = e.touches[0].clientY;
+      const rawDx = curX - startX;
+      const rawDy = curY - startY;
+      const absX = Math.abs(rawDx);
+      const absY = Math.abs(rawDy);
+
+      if (lock === null) {
+        if (absX < 14 && absY < 10) return;
+        // Strongly prefer vertical scroll so normal scrolling never triggers swipe
+        if (absY >= 10 || absX < absY * 1.9) {
+          lock = 'scroll';
+          if (opened) {
+            card.style.transition = '';
+            card.style.transform = '';
+            wrap.classList.remove('reveal');
+            opened = false;
+          }
+          return;
+        }
+        lock = 'swipe';
+        card.style.transition = 'none';
+      }
+
+      if (lock !== 'swipe') return;
+      if (e.cancelable) e.preventDefault();
+      const base = opened ? -84 : 0;
+      const dx = Math.min(0, Math.max(-92, base + rawDx));
+      if (dx < -4) {
+        card.style.transform = `translateX(${dx}px)`;
+        wrap.classList.add('reveal');
+      } else {
+        card.style.transform = '';
+        wrap.classList.remove('reveal');
+      }
+    }, { passive: false });
+
+    const end = () => {
+      if (!dragging) return;
+      dragging = false;
+      if (lock !== 'swipe') {
+        lock = null;
+        return;
+      }
+      lock = null;
+      card.style.transition = '';
+      const base = opened ? -84 : 0;
+      const dx = base + (curX - startX);
+      if (dx < -54) {
+        card.style.transform = 'translateX(-84px)';
+        wrap.classList.add('reveal');
+      } else {
+        card.style.transform = '';
+        wrap.classList.remove('reveal');
+      }
+    };
+    card.addEventListener('touchend', end);
+    card.addEventListener('touchcancel', end);
+
+    const bg = wrap.querySelector('.swipe-delete-bg');
+    if (bg) bg.addEventListener('click', () => onDelete());
+  }
+
+  function renderPlaced() {
+    const diff = diffDays(selectedDate, todayISO);
+    if (diff === 0) {
+      selectedDateLabel.textContent = 'Сегодня';
+      placedListTitle.textContent = 'Выставлено сегодня';
+    } else if (diff === -1) {
+      selectedDateLabel.textContent = 'Вчера';
+      placedListTitle.textContent = 'Выставлено вчера';
+    } else {
+      selectedDateLabel.textContent = formatShort(selectedDate);
+      placedListTitle.textContent = `Выставлено ${formatShort(selectedDate)}`;
+    }
+    selectedDateSub.textContent = formatFull(selectedDate);
+    datePicker.value = selectedDate;
+
+    const list = state.batches.filter(b => !b.writtenOffAt && b.placedDate === selectedDate);
+    const totalQty = list.reduce((s, b) => s + (Number(b.qty) || 0), 0);
+    placedListCount.textContent = `${totalQty} шт`;
+
+    placedList.innerHTML = '';
+    if (list.length === 0) {
+      const empty = document.createElement('div');
+      empty.className = 'empty';
+      empty.textContent = 'Пока ничего не выставлено. Выберите десерты из списка ниже — срок списания посчитается сам.';
+      placedList.appendChild(empty);
+    } else {
+      list.forEach((b) => {
+        const card = document.createElement('div');
+        card.className = 'row-card';
+
+        const info = document.createElement('div');
+        info.className = 'row-info';
+        info.innerHTML = `<div class="row-name">${escapeHtml(b.name)}</div>`;
+
+        const stepper = document.createElement('div');
+        stepper.className = 'stepper';
+        const btnMinus = document.createElement('button');
+        btnMinus.type = 'button';
+        btnMinus.className = 'step-btn';
+        btnMinus.textContent = '−';
+        const qtyWrap = document.createElement('span');
+        qtyWrap.className = 'qty-wrap';
+        qtyWrap.setAttribute('data-value', String(b.qty));
+        const input = document.createElement('input');
+        input.type = 'number';
+        input.inputMode = 'numeric';
+        input.min = '0';
+        input.className = 'qty-input';
+        input.value = b.qty;
+        const btnPlus = document.createElement('button');
+        btnPlus.type = 'button';
+        btnPlus.className = 'step-btn plus';
+        btnPlus.textContent = '+';
+
+        btnMinus.addEventListener('click', () => {
+          haptic(10);
+          if (b.qty > 1) {
+            b.qty -= 1;
+            saveState();
+            sbPatchBatch(b.id, { qty: b.qty });
+            render();
+          } else {
+            deleteBatch(b.id);
+          }
+        });
+
+        btnPlus.addEventListener('click', () => {
+          haptic(10);
+          b.qty += 1;
+          saveState();
+          sbPatchBatch(b.id, { qty: b.qty });
+          render();
+        });
+
+        input.addEventListener('input', () => {
+          qtyWrap.setAttribute('data-value', input.value || '0');
+        });
+        input.addEventListener('change', () => {
+          const v = parseInt(input.value, 10);
+          if (!isNaN(v) && v >= 1) {
+            b.qty = v;
+            saveState();
+            sbPatchBatch(b.id, { qty: b.qty });
+            render();
+          } else if (v === 0) {
+            deleteBatch(b.id);
+          } else {
+            input.value = b.qty;
+            qtyWrap.setAttribute('data-value', String(b.qty));
+          }
+        });
+
+        qtyWrap.appendChild(input);
+        stepper.append(btnMinus, qtyWrap, btnPlus);
+        card.append(info, stepper);
+        placedList.appendChild(card);
+      });
+    }
+
+    // Categories & Suppliers (collapsed until a group, supplier, or search is chosen)
+    const catalog = getCatalog();
+    const presentCats = new Set(catalog.map(i => i.cat));
+    const cats = CAT_ORDER.filter(c => c !== 'Все' && presentCats.has(c));
+    catChips.innerHTML = '';
+    cats.forEach(cat => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'chip' + (activeCat === cat ? ' active' : '');
+      btn.textContent = cat;
+      btn.addEventListener('click', () => {
+        activeCat = (activeCat === cat) ? null : cat;
+        if (activeCat) activeSup = null;
+        renderPlaced();
+      });
+      catChips.appendChild(btn);
+    });
+
+    const presentSups = new Set(catalog.map(i => i.supplier || 'Прочее'));
+    const sups = SUP_ORDER.filter(s => s !== 'Все' && presentSups.has(s));
+    supChips.innerHTML = '';
+    sups.forEach(sup => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'chip sup-chip' + (activeSup === sup ? ' active' : '');
+      btn.textContent = sup;
+      btn.addEventListener('click', () => {
+        activeSup = (activeSup === sup) ? null : sup;
+        if (activeSup) activeCat = null;
+        renderPlaced();
+      });
+      supChips.appendChild(btn);
+    });
+
+    const q = searchQuery.trim().toLowerCase();
+    const hasFilter = Boolean(activeCat || activeSup || q);
+
+    if (!hasFilter) {
+      catalogCount.textContent = '';
+      catalogList.innerHTML = '';
+      const hint = document.createElement('div');
+      hint.className = 'empty';
+      hint.textContent = 'Выберите группу товаров или поставщика выше, чтобы открыть список.';
+      catalogList.appendChild(hint);
+      return;
+    }
+
+    const filtered = catalog.filter(item => {
+      if (activeCat && item.cat !== activeCat) return false;
+      if (activeSup && (item.supplier || 'Прочее') !== activeSup) return false;
+      if (q && !item.name.toLowerCase().includes(q)) return false;
+      return true;
+    });
+
+    catalogCount.textContent = `${filtered.length} поз.`;
+    catalogList.innerHTML = '';
+
+    if (filtered.length === 0) {
+      const empty = document.createElement('div');
+      empty.className = 'empty';
+      empty.textContent = 'По этому запросу ничего не найдено. Нажмите «+ Позиция» сверху, чтобы добавить новый десерт.';
+      catalogList.appendChild(empty);
+      return;
+    }
+
+    const qtyByName = {};
+    list.forEach(b => {
+      qtyByName[b.name] = (qtyByName[b.name] || 0) + (Number(b.qty) || 0);
+    });
+
+    filtered.forEach(item => {
+      const exp = calcExpiry(selectedDate, item.days);
+      const addedQty = qtyByName[item.name] || 0;
+
+      const card = document.createElement('div');
+      card.className = 'row-card';
+      const info = document.createElement('div');
+      info.className = 'row-info';
+      info.innerHTML = `
+        <div class="row-name">${escapeHtml(item.name)}</div>
+        <div class="row-meta">
+          <span class="pill pill-slate">${item.days} ${daysWord(item.days)}</span>
+          <span>до ${formatShort(exp)}</span>
+        </div>
+      `;
+
+      const addBtn = document.createElement('button');
+      addBtn.type = 'button';
+      addBtn.className = 'add-btn' + (addedQty > 0 ? ' added' : '');
+      addBtn.textContent = addedQty > 0 ? `${addedQty}` : '+ Выставить';
+      addBtn.addEventListener('click', () => {
+        haptic(12);
+        const existing = state.batches.find(b => !b.writtenOffAt && b.placedDate === selectedDate && b.name === item.name && b.days === item.days);
+        let targetBatch;
+        if (existing) {
+          existing.qty += 1;
+          targetBatch = existing;
+          sbPatchBatch(existing.id, { qty: existing.qty });
+        } else {
+          targetBatch = {
+            id: uid(),
+            name: item.name,
+            cat: item.cat || '',
+            days: item.days,
+            qty: 1,
+            placedDate: selectedDate,
+            writtenOffAt: null,
+            placedBy: currentUser || '',
+            writtenOffBy: ''
+          };
+          state.batches.unshift(targetBatch);
+          sbUpsertBatch(targetBatch, 'active');
+        }
+        saveState();
+        render();
+        showToast(`${item.name} добавлен`);
+      });
+
+      card.append(info, addBtn);
+      catalogList.appendChild(card);
+    });
+  }
+
+  function deleteBatch(id) {
+    const idx = state.batches.findIndex(b => b.id === id);
+    if (idx === -1) return;
+    const removed = state.batches.splice(idx, 1)[0];
+    saveState();
+    sbPatchBatch(removed.id, { status: 'deleted' });
+    render();
+    showToast(`Удалено: ${removed.name}`, () => {
+      state.batches.splice(idx, 0, removed);
+      saveState();
+      sbUpsertBatch(removed, removed.writtenOffAt ? 'written_off' : 'active');
+      render();
+    });
+  }
+
+  let partialWoTargetId = null;
+
+  function performWriteoff(id, count) {
+    const idx = state.batches.findIndex(x => x.id === id);
+    if (idx === -1) return;
+    const b = state.batches[idx];
+    const total = Math.max(1, Number(b.qty) || 1);
+    const take = Math.max(1, Math.min(total, Number(count) || total));
+
+    if (take >= total) {
+      const removed = { ...b };
+      state.batches.splice(idx, 1);
+      saveState();
+      sbPatchBatch(b.id, { status: 'deleted' });
+      haptic(18);
+      render();
+      showToast(`Удалено: ${removed.name} (${take} шт)`, () => {
+        state.batches.splice(Math.min(idx, state.batches.length), 0, removed);
+        saveState();
+        sbUpsertBatch(removed, 'active');
+        render();
+      });
+    } else {
+      b.qty = total - take;
+      saveState();
+      sbPatchBatch(b.id, { qty: b.qty });
+      haptic(18);
+      render();
+      showToast(`Удалено: ${b.name} (${take} из ${total} шт)`, () => {
+        const cur = state.batches.find(x => x.id === id);
+        if (cur) {
+          cur.qty = total;
+          saveState();
+          sbPatchBatch(cur.id, { qty: total });
+          render();
+        }
+      });
+    }
+  }
+
+  function writeoffBatch(id) {
+    const b = state.batches.find(x => x.id === id);
+    if (!b) return;
+    const total = Math.max(1, Number(b.qty) || 1);
+    if (total <= 1) {
+      performWriteoff(id, 1);
+      return;
+    }
+    partialWoTargetId = id;
+    document.getElementById('partialWoName').textContent = `${b.name} (в наличии ${total} шт)`;
+    const inp = document.getElementById('woQtyInput');
+    inp.max = String(total);
+    inp.value = String(total);
+    document.getElementById('woAllBtn').textContent = `Удалить все (${total} шт)`;
+    document.getElementById('modalPartialWo').classList.add('open');
+  }
+
+  function renderWriteoff() {
+    const active = state.batches.filter(b => !b.writtenOffAt);
+    const groups = { overdue: [], today: [], tomorrow: [], ok: [] };
+    active.forEach(b => groups[getStatus(b)].push(b));
+
+    Object.keys(groups).forEach(k => {
+      groups[k].sort((a, b) => calcExpiry(a.placedDate, a.days).localeCompare(calcExpiry(b.placedDate, b.days)));
+    });
+
+    document.getElementById('numOverdue').textContent = groups.overdue.length;
+    document.getElementById('numToday').textContent = groups.today.length;
+    document.getElementById('numTomorrow').textContent = groups.tomorrow.length;
+    document.getElementById('numOk').textContent = groups.ok.length;
+
+    document.querySelectorAll('#screenWriteoff .kpi').forEach(el => {
+      el.classList.toggle('active', writeoffFilter === el.dataset.filter);
+    });
+
+    const urgentTotal = groups.overdue.length + groups.today.length;
+    btnWriteoffAllToday.disabled = urgentTotal === 0;
+    btnWriteoffAllToday.textContent = urgentTotal > 0 ? `Удалить срочное (${urgentTotal})` : 'На сегодня всё чисто';
+
+    const meta = [
+      { key: 'overdue', title: 'Просрочено', dot: 'dot-red', cardCls: 'urgent-red', pillCls: 'pill-red', btnCls: 'urgent' },
+      { key: 'today', title: 'Сегодня последний день', dot: 'dot-pale-red', cardCls: 'urgent-pale-red', pillCls: 'pill-pale-red', btnCls: 'pale-urgent' },
+      { key: 'tomorrow', title: 'Завтра последний день', dot: 'dot-amber', cardCls: 'urgent-amber', pillCls: 'pill-amber', btnCls: 'warn' },
+      { key: 'ok', title: 'В норме', dot: 'dot-green', cardCls: 'urgent-green', pillCls: 'pill-green', btnCls: '' },
+    ];
+
+    writeoffSections.innerHTML = '';
+    const toRender = writeoffFilter ? meta.filter(m => m.key === writeoffFilter) : meta;
+    let renderedAny = false;
+
+    toRender.forEach(m => {
+      const arr = groups[m.key];
+      if (!writeoffFilter && arr.length === 0) return;
+      renderedAny = true;
+
+      const head = document.createElement('div');
+      head.className = 'sec-head';
+      head.innerHTML = `<span class="sec-title"><span class="dot ${m.dot}"></span>${m.title}</span><span class="sec-count">${arr.length} поз.</span>`;
+      writeoffSections.appendChild(head);
+
+      const listEl = document.createElement('div');
+      listEl.className = 'card-list';
+      if (arr.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'empty';
+        empty.textContent = 'В этой группе пусто.';
+        listEl.appendChild(empty);
+      } else {
+        arr.forEach(b => {
+          const exp = calcExpiry(b.placedDate, b.days);
+          const left = diffDays(exp, todayISO);
+          let expLabel = `до ${formatShort(exp)}`;
+          if (left < 0) expLabel = `просрочено ${Math.abs(left)} дн.`;
+          else if (left === 0) expLabel = 'последний день';
+          else if (left === 1) expLabel = `завтра (${formatShort(exp)})`;
+
+          const card = document.createElement('div');
+          card.className = `row-card ${m.cardCls}`;
+          const info = document.createElement('div');
+          info.className = 'row-info';
+          const bNameNorm = (b.name || '').trim().toLowerCase();
+          const fresherQty = active.reduce((sum, other) => {
+            if (other.id === b.id) return sum;
+            if ((other.name || '').trim().toLowerCase() !== bNameNorm) return sum;
+            const otherExp = calcExpiry(other.placedDate, other.days);
+            if (otherExp > exp) return sum + (Number(other.qty) || 0);
+            return sum;
+          }, 0);
+          const freshHint = fresherQty > 0
+            ? `<span style="font-size:12px;font-weight:600;color:#15803d;background:#dcfce7;padding:1px 7px;border-radius:999px;margin-left:6px;">+${fresherQty} свеж.</span>`
+            : '';
+          const placedLabel = b.placedDate
+            ? `<span style="font-size:12.5px;color:var(--text-3);margin-left:6px;">· от ${formatShort(b.placedDate)}</span>`
+            : '';
+          info.innerHTML = `
+            <div class="row-name">${escapeHtml(b.name)}</div>
+            <div class="row-meta" style="margin-top:3px;">
+              <span style="font-size:14px;font-weight:700;color:var(--text-2);">${b.qty} шт</span>${placedLabel}${freshHint}
+            </div>
+          `;
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `writeoff-btn ${m.btnCls}`;
+          btn.textContent = 'Удалить';
+          btn.addEventListener('click', () => writeoffBatch(b.id));
+
+          card.append(info, btn);
+          const wrap = document.createElement('div');
+          wrap.className = 'swipe-wrap';
+          const bg = document.createElement('div');
+          bg.className = 'swipe-delete-bg';
+          bg.textContent = 'Удалить';
+          wrap.append(bg, card);
+          attachSwipe(wrap, card, () => deleteBatch(b.id));
+          listEl.appendChild(wrap);
+        });
+      }
+      writeoffSections.appendChild(listEl);
+    });
+
+    if (!renderedAny) {
+      const empty = document.createElement('div');
+      empty.className = 'empty';
+      empty.style.marginTop = '10px';
+      empty.textContent = 'На витрине пока нет выставленных десертов. Добавьте позиции на вкладке «Выставили».';
+      writeoffSections.appendChild(empty);
+    }
+
+  }
+
+  function render() {
+    updateBadges();
+    if (currentTab === 'placed') renderPlaced();
+    else renderWriteoff();
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  // Event listeners
+  tabPlaced.addEventListener('click', () => setTab('placed'));
+  tabWriteoff.addEventListener('click', () => setTab('writeoff'));
+
+  document.getElementById('btnPrevDate').addEventListener('click', () => {
+    dateManuallyChanged = true;
+    selectedDate = addDays(selectedDate, -1);
+    render();
+  });
+  document.getElementById('btnNextDate').addEventListener('click', () => {
+    dateManuallyChanged = true;
+    selectedDate = addDays(selectedDate, 1);
+    render();
+  });
+  datePicker.addEventListener('change', () => {
+    if (datePicker.value) {
+      dateManuallyChanged = datePicker.value !== todayISO;
+      selectedDate = datePicker.value;
+      render();
+    }
+  });
+
+  searchInput.addEventListener('input', () => {
+    searchQuery = searchInput.value;
+    searchClear.classList.toggle('show', searchQuery.length > 0);
+    renderPlaced();
+  });
+  searchClear.addEventListener('click', () => {
+    searchQuery = '';
+    searchInput.value = '';
+    searchClear.classList.remove('show');
+    renderPlaced();
+  });
+
+  document.querySelectorAll('#screenWriteoff .kpi').forEach(el => {
+    el.addEventListener('click', () => {
+      const f = el.dataset.filter;
+      writeoffFilter = writeoffFilter === f ? null : f;
+      renderWriteoff();
+    });
+  });
+
+  btnWriteoffAllToday.addEventListener('click', () => {
+    const targets = state.batches.filter(b => !b.writtenOffAt && (getStatus(b) === 'overdue' || getStatus(b) === 'today'));
+    if (targets.length === 0) return;
+    openConfirm(
+      'Удалить всё срочное?',
+      `Будет удалено: ${targets.length} поз. (просроченные и последний день).`,
+      'Удалить всё',
+      () => {
+        const ids = targets.map(t => t.id);
+        const idSet = new Set(ids);
+        const snapshot = targets.map(t => ({ ...t }));
+        state.batches = state.batches.filter(b => !idSet.has(b.id));
+        saveState();
+        sbPatchBatches(ids, { status: 'deleted' });
+        haptic(20);
+        render();
+        showToast(`Удалено: ${ids.length} поз.`, () => {
+          state.batches = [...snapshot, ...state.batches];
+          saveState();
+          sbPatchBatches(ids, { status: 'active', written_off_date: null, written_off_by: '' });
+          render();
+        });
+      }
+    );
+  });
+
+  // Add custom item modal
+  const modalCustom = document.getElementById('modalCustom');
+  document.getElementById('btnAddCustom').addEventListener('click', () => {
+    document.getElementById('customName').value = '';
+    document.getElementById('customDays').value = '3';
+    modalCustom.classList.add('open');
+    setTimeout(() => document.getElementById('customName').focus(), 120);
+  });
+  document.getElementById('btnCancelCustom').addEventListener('click', () => {
+    modalCustom.classList.remove('open');
+  });
+  document.getElementById('btnSaveCustom').addEventListener('click', () => {
+    const name = document.getElementById('customName').value.trim();
+    const days = parseInt(document.getElementById('customDays').value, 10);
+    const cat = document.getElementById('customCat').value;
+    if (!name) { showToast('Введите название десерта'); return; }
+    if (isNaN(days) || days < 1) { showToast('Укажите срок в днях'); return; }
+    const newItem = { id: uid(), name, days, cat, createdBy: currentUser || '' };
+    state.customCatalog.unshift(newItem);
+    saveState();
+    sbUpsertCatalogItem(newItem);
+    modalCustom.classList.remove('open');
+    showToast(`Добавлена позиция: ${name}`);
+    render();
+  });
+
+  [modalCustom, document.getElementById('modalConfirm')].forEach(m => {
+    m.addEventListener('click', (e) => {
+      if (e.target === m) m.classList.remove('open');
+    });
+  });
+
+
+  document.getElementById('btnSyncNow').addEventListener('click', () => {
+    haptic(10);
+    syncFromSupabase(true);
+  });
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') {
+      syncFromSupabase(false);
+      connectRealtime();
+    } else {
+      stopRealtime();
+    }
+  });
+  window.addEventListener('focus', () => {
+    syncFromSupabase(false);
+    connectRealtime();
+  });
+  // Quiet fallback sync every 60s (Realtime handles instant sub-second updates)
+  setInterval(() => {
+    if (document.visibilityState === 'visible') {
+      syncFromSupabase(false);
+      if (!rtConnected) connectRealtime();
+    }
+  }, 60000);
+
+  // Partial write-off modal listeners
+  const modalPartialWo = document.getElementById('modalPartialWo');
+  const woQtyInput = document.getElementById('woQtyInput');
+  document.getElementById('woMinus').addEventListener('click', () => {
+    const v = Math.max(1, (parseInt(woQtyInput.value, 10) || 1) - 1);
+    woQtyInput.value = String(v);
+    haptic(8);
+  });
+  document.getElementById('woPlus').addEventListener('click', () => {
+    const max = parseInt(woQtyInput.max, 10) || 999;
+    const v = Math.min(max, (parseInt(woQtyInput.value, 10) || 1) + 1);
+    woQtyInput.value = String(v);
+    haptic(8);
+  });
+  document.getElementById('woAllBtn').addEventListener('click', () => {
+    if (!partialWoTargetId) return;
+    const b = state.batches.find(x => x.id === partialWoTargetId);
+    modalPartialWo.classList.remove('open');
+    if (b) performWriteoff(b.id, b.qty);
+    partialWoTargetId = null;
+  });
+  document.getElementById('btnCancelPartialWo').addEventListener('click', () => {
+    modalPartialWo.classList.remove('open');
+    partialWoTargetId = null;
+  });
+  document.getElementById('btnOkPartialWo').addEventListener('click', () => {
+    if (!partialWoTargetId) return;
+    const count = Math.max(1, parseInt(woQtyInput.value, 10) || 1);
+    const id = partialWoTargetId;
+    modalPartialWo.classList.remove('open');
+    partialWoTargetId = null;
+    performWriteoff(id, count);
+  });
+  modalPartialWo.addEventListener('click', (e) => {
+    if (e.target === modalPartialWo) {
+      modalPartialWo.classList.remove('open');
+      partialWoTargetId = null;
+    }
+  });
+
+  // --- Supabase Realtime (WebSocket, zero external dependencies) ---
+  let rtSocket = null;
+  let rtHeartbeatTimer = null;
+  let rtReconnectTimer = null;
+  let rtRef = 1;
+  let rtConnected = false;
+
+  function rtSend(topic, event, payload = {}) {
+    if (!rtSocket || rtSocket.readyState !== 1) return;
+    try {
+      rtSocket.send(JSON.stringify({ topic, event, payload, ref: String(rtRef++) }));
+    } catch (_) {}
+  }
+
+  function applyRealtimeBatch(payload) {
+    const type = payload && (payload.type || payload.eventType);
+    const rec = payload && (payload.record || payload.new);
+    const oldRec = payload && (payload.old_record || payload.old);
+    if (!type) return;
+
+    if (type === 'DELETE') {
+      const delId = (oldRec && oldRec.id) || (rec && rec.id);
+      if (!delId) return;
+      const before = state.batches.length;
+      state.batches = state.batches.filter(b => b.id !== delId);
+      if (state.batches.length !== before) {
+        saveState();
+        render();
+      }
+      return;
+    }
+
+    if (!rec || !rec.id) return;
+    if (rec.status === 'deleted') {
+      state.batches = state.batches.filter(b => b.id !== rec.id);
+      saveState();
+      render();
+      return;
+    }
+
+    const mapped = batchFromRow(rec);
+    const idx = state.batches.findIndex(b => b.id === mapped.id);
+    if (idx >= 0) state.batches[idx] = mapped;
+    else state.batches.unshift(mapped);
+    saveState();
+    render();
+  }
+
+  function applyRealtimeCatalog(payload) {
+    const type = payload && (payload.type || payload.eventType);
+    const rec = payload && (payload.record || payload.new);
+    const oldRec = payload && (payload.old_record || payload.old);
+    if (!type) return;
+
+    if (type === 'DELETE') {
+      const delId = (oldRec && oldRec.id) || (rec && rec.id);
+      if (!delId) return;
+      state.customCatalog = state.customCatalog.filter(c => c.id !== delId);
+      saveState();
+      render();
+      return;
+    }
+
+    if (!rec || !rec.id) return;
+    const mapped = {
+      id: rec.id,
+      name: rec.name,
+      days: Number(rec.shelf_days) || 1,
+      cat: rec.category || 'Прочее',
+      createdBy: rec.created_by || ''
+    };
+    const idx = state.customCatalog.findIndex(c => c.id === mapped.id);
+    if (idx >= 0) state.customCatalog[idx] = mapped;
+    else state.customCatalog.unshift(mapped);
+    saveState();
+    render();
+  }
+
+  function stopRealtime() {
+    rtConnected = false;
+    if (rtHeartbeatTimer) { clearInterval(rtHeartbeatTimer); rtHeartbeatTimer = null; }
+    if (rtReconnectTimer) { clearTimeout(rtReconnectTimer); rtReconnectTimer = null; }
+    if (rtSocket) {
+      try { rtSocket.close(); } catch (_) {}
+      rtSocket = null;
+    }
+  }
+
+  function scheduleRealtimeReconnect() {
+    if (rtReconnectTimer) return;
+    if (document.visibilityState !== 'visible') return;
+    rtReconnectTimer = setTimeout(() => {
+      rtReconnectTimer = null;
+      connectRealtime();
+    }, 4000);
+  }
+
+  function connectRealtime() {
+    if (typeof WebSocket === 'undefined') return;
+    if (rtSocket && (rtSocket.readyState === 0 || rtSocket.readyState === 1)) return;
+    const wsUrl = SUPABASE_URL.replace(/^https:/, 'wss:').replace(/^http:/, 'ws:') +
+      `/realtime/v1/websocket?apikey=${encodeURIComponent(SUPABASE_KEY)}&vsn=1.0.0`;
+    try {
+      const ws = new WebSocket(wsUrl);
+      rtSocket = ws;
+
+      ws.addEventListener('open', () => {
+        rtConnected = true;
+        rtSend('realtime:public:vitrina_batches', 'phx_join', {
+          config: {
+            broadcast: { self: false },
+            presence: { key: '' },
+            postgres_changes: [{ event: '*', schema: 'public', table: 'vitrina_batches' }]
+          }
+        });
+        rtSend('realtime:public:vitrina_custom_catalog', 'phx_join', {
+          config: {
+            broadcast: { self: false },
+            presence: { key: '' },
+            postgres_changes: [{ event: '*', schema: 'public', table: 'vitrina_custom_catalog' }]
+          }
+        });
+        if (rtHeartbeatTimer) clearInterval(rtHeartbeatTimer);
+        rtHeartbeatTimer = setInterval(() => {
+          rtSend('phoenix', 'heartbeat', {});
+        }, 25000);
+      });
+
+      ws.addEventListener('message', (ev) => {
+        let msg;
+        try { msg = JSON.parse(ev.data); } catch (_) { return; }
+        if (!msg || msg.event !== 'postgres_changes') return;
+        const data = msg.payload && msg.payload.data;
+        if (!data) return;
+        if (data.table === 'vitrina_batches') applyRealtimeBatch(data);
+        else if (data.table === 'vitrina_custom_catalog') applyRealtimeCatalog(data);
+      });
+
+      ws.addEventListener('close', () => {
+        rtConnected = false;
+        rtSocket = null;
+        if (rtHeartbeatTimer) { clearInterval(rtHeartbeatTimer); rtHeartbeatTimer = null; }
+        scheduleRealtimeReconnect();
+      });
+
+      ws.addEventListener('error', () => {
+        try { ws.close(); } catch (_) {}
+      });
+    } catch (_) {
+      scheduleRealtimeReconnect();
+    }
+  }
+
+  // Init
+  loadState();
+  updateUserUI();
+  todayISO = getTodayISO();
+  selectedDate = todayISO;
+  try {
+    render();
+  } catch (e) {
+    setSyncUI('offline', `JS: ${(e && e.message) ? String(e.message).slice(0, 28) : 'render'}`);
+  }
+  syncFromSupabase(false);
+  connectRealtime();
+})();
+</script>
+
+</div>
+
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./service-worker.js').catch(() => {});
+  });
+}
+</script>
+</body>
+</html>
